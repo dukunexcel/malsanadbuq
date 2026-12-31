@@ -285,20 +285,23 @@ function fixPegon(t) {
 
     function fitSizeAttr(text, baseCqw) {
       const len = (text || "").trim().length;
-      let scale = 1;
-      if (len > 42) scale = 0.64;
-      else if (len > 34) scale = 0.72;
-      else if (len > 26) scale = 0.82;
-      else if (len > 20) scale = 0.90;
+      const scale = Math.min(1, 30 / (len || 1));
       if (scale === 1) return "";
       return `style="font-size: calc(${(baseCqw * scale).toFixed(2)}cqw * var(--cert-font-scale));"`;
+    }
+
+    // Gelar di kotak Sanad: كياهي (putra) atau ياهي (putri), tanpa الحاج
+    function beriGelar(nama) {
+      if (!nama) return "";
+      const putri = /نزول|متم|نفيس|زعافة|حليمة/.test(nama.replace(/[\u064B-\u0652]/g, ""));
+      return (putri ? "ياهي " : "كياهي ") + nama;
     }
 
     function buildCertHtml(r) {
       const tpl = resolveTemplate(r);
       const cls = tpl === "yi" ? "cert is-yi" : "cert";
-      const s38 = r.s38 || "";
-      const s39 = r.s39 || "";
+      const s38 = beriGelar(r.s38);
+      const s39 = r.s40 ? beriGelar(r.s39) : r.s39 || ""; // tanpa s40, kotak 39 berisi santri
       const s40 = r.s40 || "";
       const mu = r.mu || "";
       const dt = formatHijriDate();
@@ -306,11 +309,11 @@ function fixPegon(t) {
         <div class="${cls}">
           <img class="cert-bg" src="${BG_ORIG_SRC}" alt="Background Sanad" />
           <img class="cert-arrow-patch" src="${ARROW_YI_HARIR_SRC}" alt="" />
-          <div class="cert-field cert-s38" ${fitSizeAttr(s38, 2.15)}>${escapeHtml(s38)}</div>
-          <div class="cert-field cert-s39" ${fitSizeAttr(s39, 2.15)}>${escapeHtml(s39)}</div>
-          <div class="cert-field cert-s40" ${fitSizeAttr(s40, 2.15)}>${escapeHtml(s40)}</div>
+          <div class="cert-field cert-s38" ${fitSizeAttr(s38, 2.1)}>${escapeHtml(s38)}</div>
+          <div class="cert-field cert-s39" ${fitSizeAttr(s39, 2.1)}>${escapeHtml(s39)}</div>
+          <div class="cert-field cert-s40" ${fitSizeAttr(s40, 2.1)}>${escapeHtml(s40)}</div>
           ${dt ? `<div class="cert-field cert-date">${escapeHtml(dt)}</div>` : ""}
-          <div class="cert-field cert-muallim" ${fitSizeAttr(mu, 1.95)}>${escapeHtml(mu)}</div>
+          <div class="cert-field cert-muallim" ${fitSizeAttr(mu, 1.68)}>${escapeHtml(mu)}</div>
         </div>
       `;
     }
@@ -806,9 +809,9 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
     if (!rows.length) return showToast("Pilih minimal 1 santri.");
     if (!window.jspdf) return showToast("Pustaka PDF belum termuat. Periksa internet.");
     showToast("Menyiapkan PDF...");
-    await Promise.all(["700 40px Amiri", "700 40px 'Scheherazade New'"].map(f => document.fonts.load(f, "سند\u08B4")));
+    await Promise.all(["400 40px Amiri", "400 40px 'Scheherazade New'"].map(f => document.fonts.load(f, "سند\u08B4")));
     const bg = await load(BG_ORIG_SRC), arrow = await load(ARROW_YI_HARIR_SRC);
-    const K = 8, W = 291 * 4, H = 194 * 4, S = K / 4; // 8 px per mm (±200 dpi)
+    const K = 8, W = 297 * 4, H = 198 * 4, S = K / 4; // 8 px per mm (±200 dpi)
     const cv = document.createElement("canvas"); cv.width = 297 * K; cv.height = 420 * K;
     const g = cv.getContext("2d");
     const host = document.createElement("div");
@@ -821,7 +824,7 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
         host.innerHTML = buildCertHtml(r);
         const cert = host.firstElementChild; cert.style.width = W + "px";
         cert.querySelectorAll(".cert-field").forEach(el => el.classList.toggle("pg", el.textContent.includes("\u08B4")));
-        const x = 3 * K, y = (n ? 222 : 4) * K;
+        const x = 0, y = (n ? 222 : 0) * K;
         g.drawImage(bg, x, y, W * S, H * S);
         if (cert.classList.contains("is-yi")) g.drawImage(arrow, x + W * S * .625, y + H * S * .7, W * S * .04, H * S * .085);
         cert.querySelectorAll(".cert-field").forEach(el => {
@@ -831,13 +834,13 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
           const font = () => g.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
           font();
           while (g.measureText(text).width > w && size > 10) { size--; font(); }
-          g.fillStyle = cs.color; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
-          g.fillText(text, x + el.offsetLeft * S + w * (.5 + state.calX / 100), y + el.offsetTop * S + h * (.5 + state.calY / 100));
+          g.fillStyle = cs.color; const right = el.matches(".cert-date,.cert-muallim"); g.textAlign = right ? "right" : "center"; g.textBaseline = "middle"; g.direction = "rtl";
+          g.fillText(text, x + el.offsetLeft * S + w * ((right ? 1 : .5) + state.calX / 100), y + el.offsetTop * S + h * (.5 + state.calY / 100));
         });
       });
       if (state.cutLine) { g.strokeStyle = "#999"; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(40, 210 * K); g.lineTo(cv.width - 40, 210 * K); g.stroke(); }
       if (i) pdf.addPage("a3");
-      pdf.addImage(cv.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 297, 420);
+      pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", 0, 0, 297, 420);
     }
     host.remove();
     pdf.save("sanad-a3.pdf");
@@ -858,4 +861,31 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
     try { localStorage.setItem("buq_kunci", k.value.trim()); } catch (e) {}
     syncPull(false); // tarik dulu agar data Sheet tidak tertimpa data lokal
   });
+})();
+
+// ===== Mode tamu dan admin =====
+(() => {
+  const simpan = (v) => { try { localStorage.setItem("buq_admin", v ? "1" : ""); } catch (e) {} };
+  const setAdmin = (v) => document.body.classList.toggle("admin", v);
+  const masuk = document.createElement("button");
+  masuk.type = "button"; masuk.id = "btnMasuk"; masuk.className = "btn-primary"; masuk.textContent = "Masuk admin";
+  masuk.onclick = () => document.getElementById("btnOpenSync").click();
+  document.querySelector(".top-actions").append(masuk);
+  async function cekAdmin() {
+    const k = getKunci(), url = (state.gasUrl || "").trim();
+    if (!k || !url) { setAdmin(false); simpan(false); return; }
+    try {
+      const d = await (await fetch(url + "?key=" + encodeURIComponent(k))).json();
+      setAdmin(d.ok === true); simpan(d.ok === true);
+    } catch (e) {} // offline: pakai status terakhir
+  }
+  try { setAdmin(localStorage.getItem("buq_admin") === "1" && Boolean(getKunci())); } catch (e) {}
+  document.getElementById("inKunci").addEventListener("change", cekAdmin);
+  cekAdmin();
+  // Tahan unduh, cetak, dan CSV untuk tamu
+  document.addEventListener("click", (e) => {
+    if (!document.body.classList.contains("admin") && e.target.closest("#btnPdf,#btnPrintA3,#btnExportCsv")) {
+      e.stopImmediatePropagation(); e.preventDefault();
+    }
+  }, true);
 })();
