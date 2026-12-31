@@ -26,20 +26,55 @@
       <button type="button" class="btn-ghost-light btn-sm" id="btnExportCsv">⬇ Simpan CSV</button>
       <button type="button" class="btn-primary" id="btnPrintA3">Cetak</button>
       <button type="button" class="btn-primary" id="btnPdf">Unduh PDF A3</button>
+      <button type="button" class="btn-ghost-light btn-sm" id="btnLogoutTop" title="Keluar dari Mode Admin">Keluar Admin</button>
     </div>
   </header>
 
   <main class="workspace">
-    <!-- PANEL KONTROL: 1 HALAMAN DENGAN 3 AKORDION -->
+    <!-- PANEL KONTROL: 1 HALAMAN DENGAN 3 AKORDION BERURUTAN -->
     <section class="panel-stack no-print">
 
-      <!-- AKORDION 1: MUALLIM, INPUT & DAFTAR -->
-      <details class="card acc" id="accInput" open>
+      <!-- AKORDION 1: PILIH MUALLIM -->
+      <details class="card acc" id="accMuallim" open>
         <summary class="acc-head">
-          <span>✏️ Muallim, Input &amp; Daftar</span>
-          <span class="acc-meta" id="accInputCount">0 data</span>
+          <span>1. Pilih Muallim</span>
+          <span class="acc-meta" id="accMuallimMeta">Belum dipilih</span>
         </summary>
         <div class="card-body acc-body">
+          <div id="picker" class="picker"></div>
+          <div class="field" id="selField" style="margin-top:8px;">
+            <label>Daftar Muallim <span class="hint">Posisi 39 / 40 &amp; jalur otomatis</span></label>
+            <select id="inMuallimSelect" style="font-size:13px; padding:8px 10px; font-weight:600; color:var(--forest);">
+              <option value="">-- Pilih muallim --</option>
+              <optgroup label="Jalur Yi Harir — Santri Otomatis Kotak 40">
+                <option value="mahfudz">محمد محفوظ حرير الحاج (Kiai Mahfudz Harir)</option>
+                <option value="salam">محمد عبد الله سلام الحاج (Kiai M. Abdullah Salam)</option>
+                <option value="nuzul">نزول السكينة حرير الحاجة (Nyai Nuzulus Sakinah Harir)</option>
+                <option value="mutam">متمّمة الحاجة (Nyai Mutammimah)</option>
+              </optgroup>
+              <optgroup label="Jalur Mbah Wo — Santri Otomatis Kotak 39">
+                <option value="warosy">محمّد ورش عبد الله الحاج (Kiai M. Warosy Abdullah)</option>
+                <option value="nafis">نفيس العين الحاجة (Nyai Nafisatul 'Ain)</option>
+                <option value="zaafah">زعافة الحاجة (Nyai Za'afah)</option>
+                <option value="halimah">حليمة الحاجة (Nyai Halimah)</option>
+                <option value="zainuri">عبد الله زينوري الحاج (Kiai Abdullah Zainuri)</option>
+              </optgroup>
+              <option value="custom">Lainnya (isi manual di bawah)</option>
+            </select>
+            <div id="muallimInfoBar" style="margin-top:6px; background:var(--sage-soft); border:1px solid var(--border); border-radius:8px; padding:5px 9px; font-size:11.5px; color:var(--forest); font-weight:600;"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- AKORDION 2: INPUT & DAFTAR (TERKUNCI SEBELUM MUALLIM DIPILIH) -->
+      <details class="card acc is-locked" id="accInput">
+        <summary class="acc-head">
+          <span>2. Input &amp; Daftar</span>
+          <span class="acc-meta" id="accInputCount">🔒 Pilih muallim dulu</span>
+        </summary>
+        <div class="card-body acc-body">
+          <button type="button" id="chosen" class="chosen"></button>
+
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
             <div class="tabs" style="margin:0; flex:1;">
               <button type="button" class="tab-btn active" data-tab="manual">Manual</button>
@@ -50,31 +85,8 @@
           </div>
 
           <div class="tab-pane active" id="tab-manual">
-            <div id="picker" class="picker"></div>
-            <button type="button" id="chosen" class="chosen"></button>
-            <div class="field" id="selField">
-              <label>1. Pilih Muallim <span class="hint">Posisi 39 / 40 &amp; jalur otomatis</span></label>
-              <select id="inMuallimSelect" style="font-size:13px; padding:8px 10px; font-weight:600; color:var(--forest);">
-                <optgroup label="Jalur Yi Harir — Santri Otomatis Kotak 40">
-                  <option value="mahfudz">محمد محفوظ حرير الحاج (Kiai Mahfudz Harir)</option>
-                  <option value="salam">محمد عبد الله سلام الحاج (Kiai M. Abdullah Salam)</option>
-                  <option value="nuzul">نزول السكينة حرير الحاجة (Nyai Nuzulus Sakinah Harir)</option>
-                  <option value="mutam">متمّمة الحاجة (Nyai Mutammimah)</option>
-                </optgroup>
-                <optgroup label="Jalur Mbah Wo — Santri Otomatis Kotak 39">
-                  <option value="warosy">محمّد ورش عبد الله الحاج (Kiai M. Warosy Abdullah)</option>
-                  <option value="nafis">نفيس العين الحاجة (Nyai Nafisatul 'Ain)</option>
-                  <option value="zaafah">زعافة الحاجة (Nyai Za'afah)</option>
-                  <option value="halimah">حليمة الحاجة (Nyai Halimah)</option>
-                  <option value="zainuri">عبد الله زينوري الحاج (Kiai Abdullah Zainuri)</option>
-                </optgroup>
-                <option value="custom">Lainnya (isi manual di bawah)</option>
-              </select>
-              <div id="muallimInfoBar" style="margin-top:6px; background:var(--sage-soft); border:1px solid var(--border); border-radius:8px; padding:5px 9px; font-size:11.5px; color:var(--forest); font-weight:600;"></div>
-            </div>
-
             <div class="field">
-              <label>2. Ketik Nama Santri <span class="hint">Gunakan OSK Arab / Pegon</span></label>
+              <label>Ketik Nama Santri <span class="hint">Gunakan OSK Arab / Pegon</span></label>
               <input type="text" id="inSantriSimple" class="rtl-input" placeholder="مثال: محمد مجتبى / ليلي وحيو افريدا بنت سوياتنا" data-osk-label="Nama Santri" />
             </div>
 
@@ -186,10 +198,10 @@
         </div>
       </details>
 
-      <!-- AKORDION 2: SETELAN & UKURAN TEKS PER KOLOM -->
+      <!-- AKORDION 3: SETELAN, PREVIEW & CETAK -->
       <details class="card acc" id="accSetelan">
         <summary class="acc-head">
-          <span>⚙️ Setelan</span>
+          <span>3. Setelan, Preview &amp; Cetak</span>
           <span class="acc-meta" id="accSetelanMeta">A3 • 1448 H</span>
         </summary>
         <div class="card-body acc-body">
@@ -258,7 +270,7 @@
             </div>
           </div>
 
-          <details class="cal-details">
+          <details class="cal-details" style="margin-bottom:12px;">
             <summary>Geser halus semua teks (kalibrasi printer)</summary>
             <div class="cal-grid">
               <div><label>Skala Global (<span id="lblFontScale">100%</span>)</label><input type="range" id="rngFontScale" min="70" max="130" value="100" /></div>
@@ -267,16 +279,9 @@
             </div>
             <button type="button" class="btn-light btn-xs" id="btnResetCal" style="margin-top:7px;">Reset Kalibrasi &amp; Teks</button>
           </details>
-        </div>
-      </details>
 
-      <!-- AKORDION 3: PREVIEW, UNDUH & CETAK -->
-      <details class="card acc" id="accPreview">
-        <summary class="acc-head">
-          <span>🖨️ Preview, Unduh &amp; Cetak</span>
-          <span class="acc-meta" id="accPreviewMeta">0 terpilih</span>
-        </summary>
-        <div class="card-body acc-body">
+          <div class="section-divider"></div>
+
           <div class="preview-summary-box" id="previewSummaryBox">0 sertifikat • 0 lembar A3</div>
           <div class="acc-actions-grid admin-only-block">
             <button type="button" class="btn-primary" id="btnPdfPanel">Unduh PDF A3</button>

@@ -399,8 +399,13 @@ function fixPegon(t) {
       document.getElementById("previewBadge").textContent = badgeTxt;
       const sumBox = document.getElementById("previewSummaryBox");
       if (sumBox) sumBox.textContent = badgeTxt;
+      const accInputEl = document.getElementById("accInput");
       const accInputCount = document.getElementById("accInputCount");
-      if (accInputCount) accInputCount.textContent = `${state.rows.length} data`;
+      if (accInputCount) {
+        accInputCount.textContent = (accInputEl && accInputEl.classList.contains("is-locked"))
+          ? "🔒 Pilih muallim dulu"
+          : `${state.rows.length} data`;
+      }
       const accPreviewMeta = document.getElementById("accPreviewMeta");
       if (accPreviewMeta) accPreviewMeta.textContent = `${selectedAll.length} terpilih`;
 
@@ -864,29 +869,80 @@ function fixPegon(t) {
   const sel = $("#inMuallimSelect"), nama = $("#inSantriSimple"), tab = $("#tab-manual");
   const panel = $(".panel-stack"), osk = $("#oskWrap"), picker = $("#picker"), chosen = $("#chosen");
 
-  function setView(v) {
-    closeOsk();
-    const map = { input: "accInput", daftar: "accInput", setelan: "accSetelan", preview: "accPreview" };
-    const target = document.getElementById(map[v] || "accInput");
-    if (target) target.open = true;
+  const accMuallim = $("#accMuallim"), accInput = $("#accInput"), accSetelan = $("#accSetelan");
+  const muallimMeta = $("#accMuallimMeta"), inputCount = $("#accInputCount");
+  let muallimSelected = false;
+
+  function unlockInput() {
+    muallimSelected = true;
+    accInput.classList.remove("is-locked");
+    if (inputCount) inputCount.textContent = `${state.rows.length} data`;
   }
 
-  // Langkah 1: pilih muallim. Langkah 2: ketik nama.
-  picker.innerHTML = "<h3>Pilih muallim</h3>" + [...sel.options].map(o => {
+  function setView(v) {
+    closeOsk();
+    if (v === "muallim") { accMuallim.open = true; return; }
+    if (v === "setelan" || v === "preview") { accSetelan.open = true; return; }
+    if (!muallimSelected) {
+      accMuallim.open = true;
+      accInput.open = false;
+      return;
+    }
+    accInput.open = true;
+  }
+
+  // Kunci Akordion 2 sampai muallim dipilih
+  accInput.querySelector("summary").addEventListener("click", (e) => {
+    if (!muallimSelected) {
+      e.preventDefault();
+      accMuallim.open = true;
+      showToast("Pilih muallim terlebih dahulu di langkah 1.");
+    }
+  });
+
+  // Langkah 1: pilih muallim -> buka Langkah 2 (Input & Daftar).
+  picker.innerHTML = [...sel.options].filter(o => o.value).map(o => {
     const m = o.text.match(/^(.*?)\s*\((.*)\)$/);
     return `<button type="button" data-k="${o.value}">` + (m ? `<small>${m[2]}</small><b>${m[1]}</b>` : o.text) + "</button>";
   }).join("");
-  function choose(k) {
+  function choose(k, focusInput = true) {
+    if (!k) {
+      muallimSelected = false;
+      sel.value = "";
+      if (muallimMeta) muallimMeta.textContent = "Belum dipilih";
+      accInput.classList.add("is-locked");
+      accInput.open = false;
+      accMuallim.open = true;
+      if (inputCount) inputCount.textContent = "🔒 Pilih muallim dulu";
+      return;
+    }
+    if (![...sel.options].some(o => o.value === k)) return;
     sel.value = k; syncSimpleToAdvanced();
-    chosen.textContent = sel.selectedOptions[0].text + " · Ganti";
+    const label = sel.selectedOptions[0].text;
+    const shortMatch = label.match(/\((.*)\)/);
+    chosen.textContent = label + " · Ganti muallim";
+    if (muallimMeta) muallimMeta.textContent = shortMatch ? shortMatch[1] : (k === "custom" ? "Manual" : label);
     panel.classList.remove("picking");
     panel.classList.toggle("custom", k === "custom");
+    unlockInput();
+    accMuallim.open = false;
+    accInput.open = true;
+    if (focusInput && innerWidth >= 768 && k !== "custom") setTimeout(() => nama.focus(), 60);
   }
   picker.onclick = (e) => { const b = e.target.closest("button"); if (b) choose(b.dataset.k); };
-  chosen.onclick = () => { closeOsk(); panel.classList.add("picking"); };
+  sel.addEventListener("change", () => choose(sel.value));
+  chosen.onclick = () => { closeOsk(); accMuallim.open = true; accMuallim.scrollIntoView({ behavior: "smooth", block: "start" }); };
+
+  // Setiap buka awal selalu netral (belum ada muallim dipilih)
+  try { localStorage.removeItem("buq_last_muallim"); } catch (e) {}
+  sel.value = "";
   panel.classList.add("picking");
+  accMuallim.open = true;
+  accInput.open = false;
+
   $("#santriList").addEventListener("click", () => {
     if (!state.editingId) return;
+    unlockInput();
     setView("input"); document.querySelector('[data-tab="manual"]').click();
     panel.classList.remove("picking"); chosen.textContent = "Mengedit data · Ganti muallim";
   });
@@ -1023,7 +1079,7 @@ function fixPegon(t) {
   $("#chkLepas").onchange = (e) => { try { localStorage.setItem("buq_lepas", e.target.checked ? "1" : "0"); } catch (x) {} };
 
   document.querySelectorAll(".card [data-tab]").forEach(b => b.addEventListener("click", closeOsk));
-  setView("input"); applyKbd();
+  if (!muallimSelected) setView("muallim"); applyKbd();
 })();
 
 (() => {
@@ -1091,8 +1147,13 @@ function fixPegon(t) {
     document.body.classList.toggle("admin", admin);
   };
   $("btnOpenSync").addEventListener("click", () => { pesan(""); $("btnVerif").hidden = document.body.classList.contains("admin"); });
-  $("btnLokal").onclick = () => { simpan("", false); tutup.click(); };
-  keluar.onclick = () => { simpan("", false); kunci.value = ""; tutup.click(); };
+  const doLogout = () => { simpan("", false); kunci.value = ""; wrap.classList.remove("open"); showToast("Keluar dari Mode Admin."); };
+  $("btnLokal").onclick = () => { simpan("", false); wrap.classList.remove("open"); };
+  keluar.onclick = doLogout;
+  const logoutTop = $("btnLogoutTop");
+  if (logoutTop) logoutTop.onclick = doLogout;
+  wrap.addEventListener("click", (e) => { if (e.target === wrap) wrap.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") wrap.classList.remove("open"); });
   $("btnVerif").onclick = async () => {
     const k = kunci.value.trim(), u = url.value.trim() || DEFAULT_GAS_URL;
     if (!k) return pesan("Isi kata sandi dulu.");

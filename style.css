@@ -563,3 +563,30 @@ body:not(.admin) .cert::after{
 .admin-lepas{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:12.5px}
 body:not(.admin) :is(.row-dl,.admin-lepas){display:none!important}
 .item-btns button{min-width:36px;min-height:32px}
+
+/* ===== Urutan Akordion: 1. Muallim -> 2. Input & Daftar -> 3. Setelan, Preview & Cetak ===== */
+#accMuallim .picker { display: grid; gap: 7px; }
+#accMuallim #selField { display: block; }
+#accInput .chosen { display: flex; width: 100%; margin-bottom: 9px; background: var(--gold-soft); border-color: var(--gold); color: var(--forest); white-space: normal; }
+.picking #accInput .chosen { display: none; }
+.picking #tab-manual > :not(#picker), .picking .tabs { display: block; }
+details.acc.is-locked > summary.acc-head {
+  background: #edf0ea;
+  color: #7c877f;
+  cursor: not-allowed;
+}
+details.acc.is-locked > summary.acc-head::before {
+  content: "🔒";
+  font-size: 11px;
+  transform: none !important;
+}
+details.acc.is-locked .acc-meta {
+  color: #8c6a24;
+  border-color: rgba(196,150,63,0.4);
+  background: rgba(196,150,63,0.12);
+}
+
+/* ===== Toggle Login / Logout di Topbar ===== */
+body:not(.admin) #btnLogoutTop { display: none !important; }
+body.admin #btnLogoutTop { display: inline-flex; }
+body.admin #btnMasuk { display: none !important; }
