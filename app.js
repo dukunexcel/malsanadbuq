@@ -1014,7 +1014,12 @@ function fixPegon(t) {
     if (!window.jspdf) return showToast("Pustaka PDF belum termuat. Periksa internet.");
     const isA4 = state.paperMode === "a4";
     showToast(isA4 ? "Menyiapkan PDF A4..." : "Menyiapkan PDF A3...");
-    await Promise.all(["400 40px Amiri", "400 40px 'Scheherazade New'"].map(f => document.fonts.load(f, "سند\u08B4")));
+    await Promise.allSettled([
+      document.fonts.load("400 40px 'Arabic Typesetting Local'", "سند"),
+      document.fonts.load("400 40px 'Times New Roman Local'", "١٤٤٨"),
+      document.fonts.load("400 40px Amiri", "سند"),
+      document.fonts.load("400 40px 'Scheherazade New'", "سند\u08B4")
+    ]);
     const bg = await load(BG_ORIG_SRC), arrow = await load(ARROW_YI_HARIR_SRC);
     const K = 8; // 8 px per mm (±200 dpi)
     const pageW = isA4 ? 297 : 330;
@@ -1192,24 +1197,31 @@ function fixPegon(t) {
   const $ = (id) => document.getElementById(id);
   const stage = $("previewStage"), viewport = $("previewViewport");
   const btnOut = $("btnZoomOut"), btnIn = $("btnZoomIn"), btnReset = $("btnZoomReset");
+  const BASE_W = 640;
   let zoomPct = 100;
-  try { zoomPct = Math.max(50, Math.min(220, Number(localStorage.getItem("buq_preview_zoom")) || 100)); } catch (e) {}
+  try { zoomPct = Math.max(50, Math.min(400, Number(localStorage.getItem("buq_preview_zoom")) || 100)); } catch (e) {}
 
   function applyZoom() {
     if (!stage || !btnReset) return;
     btnReset.textContent = zoomPct + "%";
-    stage.style.zoom = (zoomPct / 100).toFixed(2);
+    stage.style.zoom = "1";
+    const px = Math.round(BASE_W * (zoomPct / 100));
+    stage.style.setProperty("--preview-sheet-w", px + "px");
     try { localStorage.setItem("buq_preview_zoom", String(zoomPct)); } catch (e) {}
   }
-  if (btnOut) btnOut.onclick = () => { zoomPct = Math.max(50, zoomPct - 10); applyZoom(); };
-  if (btnIn) btnIn.onclick = () => { zoomPct = Math.min(220, zoomPct + 10); applyZoom(); };
+  const stepZoom = (dir) => {
+    const step = zoomPct >= 140 ? 25 : 10;
+    zoomPct = Math.max(50, Math.min(400, zoomPct + dir * step));
+    applyZoom();
+  };
+  if (btnOut) btnOut.onclick = () => stepZoom(-1);
+  if (btnIn) btnIn.onclick = () => stepZoom(1);
   if (btnReset) btnReset.onclick = () => { zoomPct = 100; applyZoom(); };
   if (viewport) {
     viewport.addEventListener("wheel", (e) => {
       if (!e.ctrlKey) return;
       e.preventDefault();
-      zoomPct = Math.max(50, Math.min(220, zoomPct + (e.deltaY < 0 ? 10 : -10)));
-      applyZoom();
+      stepZoom(e.deltaY < 0 ? 1 : -1);
     }, { passive: false });
   }
   applyZoom();

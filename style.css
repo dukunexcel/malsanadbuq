@@ -737,3 +737,61 @@ body.admin #btnMasuk { display: none !important; }
     aspect-ratio: auto !important;
   }
 }
+
+/* ===== Font Lokal (assets/fonts/) Sesuai MS Word Mail Merge ===== */
+@font-face {
+  font-family: 'Arabic Typesetting Local';
+  src: local('Arabic Typesetting'), url('assets/fonts/arabtype.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Times New Roman Local';
+  src: local('Times New Roman'), url('assets/fonts/times.ttf') format('truetype');
+  font-display: swap;
+}
+.cert-s38, .cert-s39, .cert-s40, .cert-muallim {
+  font-family: 'Arabic Typesetting Local', 'Arabic Typesetting', 'Scheherazade New', 'Amiri', serif !important;
+}
+.cert-date {
+  font-family: 'Times New Roman Local', 'Times New Roman', Times, serif !important;
+}
+/* Pegon U+08B4 tetap pakai Scheherazade New agar titik tidak patah */
+.pg, .pg * {
+  font-family: 'Scheherazade New', 'Noto Naskh Arabic', serif !important;
+}
+
+/* ===== Zoom Ala CorelDRAW (hingga 400%, Panel Kontrol Tetap Terkunci) ===== */
+#desktopPreviewCol {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+.preview-viewport {
+  width: 100%;
+  overflow: auto !important;
+  max-height: calc(100vh - 135px);
+  padding: 8px 8px 24px;
+  border-radius: 10px;
+  background: rgba(27,48,39,0.04);
+}
+.preview-viewport .preview-stage {
+  zoom: 1 !important;
+  transform: none !important;
+  width: max-content !important;
+  min-width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.preview-viewport .a3-sheet,
+.preview-viewport .a4-sheet {
+  max-width: none !important;
+  width: var(--preview-sheet-w, 640px) !important;
+  flex-shrink: 0 !important;
+}
+@media print {
+  #desktopPreviewCol { overflow: visible !important; }
+  .preview-viewport { background: none !important; overflow: visible !important; max-height: none !important; padding: 0 !important; }
+  .preview-viewport .preview-stage { width: auto !important; display: block !important; }
+}
