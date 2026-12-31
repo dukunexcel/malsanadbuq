@@ -15,12 +15,12 @@ function fixPegon(t) {
     const STORAGE_KEY = "buq_sanad_a3_v5_hq";
 
     const INITIAL_ROWS = [
-      { id: "r1", s38: "حرير محمد", s39: "محمد محفوظ حرير", s40: "محمد مجتبى", mu: "محمد محفوظ حرير الحاج", tpl: "auto", checked: true },
-      { id: "r2", s38: "حرير محمد", s39: "محمد عبد الله سلام", s40: "محمد حبيب دمياطي", mu: "محمد عبد الله سلام الحاج", tpl: "auto", checked: true },
-      { id: "r3", s38: "محمّد ورش عبد الله", s39: "فازا فوزية رحمة اذكرينا بنت ساهوري", s40: "", mu: "محمّد ورش عبد الله الحاج", tpl: "auto", checked: true },
-      { id: "r4", s38: "محمّد ورش عبد الله", s39: "نور الفائزة بنت عثمان على", s40: "", mu: "محمّد ورش عبد الله الحاج", tpl: "auto", checked: true },
-      { id: "r5", s38: "محمّد ورش عبد الله", s39: "عزم سلسبيلا بنت شعراني", s40: "", mu: "محمّد ورش عبد الله الحاج", tpl: "auto", checked: true },
-      { id: "r6", s38: "محمّد ورش عبد الله", s39: "زكيا امرنا رشدا بنت عبد العزيز", s40: "", mu: "محمّد ورش عبد الله الحاج", tpl: "auto", checked: true }
+      { id: "r1", s38: "حرير محمد", s39: "محمد محفوظ حرير", s40: "محمد مجتبى", mu: "محمد محفوظ حرير الحاج", tpl: "auto", checked: false },
+      { id: "r2", s38: "حرير محمد", s39: "محمد عبد الله سلام", s40: "محمد حبيب دمياطي", mu: "محمد عبد الله سلام الحاج", tpl: "auto", checked: false },
+      { id: "r3", s38: "محمّد ورش عبد الله", s39: "فازا فوزية رحمة اذكرينا بنت ساهوري", s40: "", mu: "محمّد ورش عبد الله الحاج", tpl: "auto", checked: false },
+      { id: "r4", s38: "محمّد ورش عبد الله", s39: "نور الفائزة بنت عثمان على", s40: "", mu: "محمّد ورش عبد الله الحاج", tpl: "auto", checked: false },
+      { id: "r5", s38: "محمّد ورش عبد الله", s39: "عزم سلسبيلا بنت شعراني", s40: "", mu: "محمّد ورش عبد الله الحاج", tpl: "auto", checked: false },
+      { id: "r6", s38: "محمّد ورش عبد الله", s39: "زكيا امرنا رشدا بنت عبد العزيز", s40: "", mu: "محمّد ورش عبد الله الحاج", tpl: "auto", checked: false }
     ];
 
     const MUALLIM_MAP = {
@@ -83,9 +83,19 @@ function fixPegon(t) {
     ];
     const KEYS_DIGITS = ["١","٢","٣","٤","٥","٦","٧","٨","٩","٠"];
 
+    const DEFAULT_FIELD_STYLE = () => ({
+      s38: { scale: 100, wrap: false },
+      s39: { scale: 100, wrap: false },
+      s40: { scale: 100, wrap: false },
+      mu:  { scale: 100, wrap: false }
+    });
+    const FIELD_BASE_CQW = { s38: 1.55, s39: 1.55, s40: 1.55, mu: 1.45 };
+
     let state = {
       rows: [], editingId: null, hijriYear: "1448", showDate: true,
-      cutLine: true, fontScale: 100, calX: 0, calY: 0, gasUrl: DEFAULT_GAS_URL
+      cutLine: true, paperMode: "a3", fontScale: 100, calX: 0, calY: 0,
+      gasUrl: DEFAULT_GAS_URL,
+      fieldStyle: DEFAULT_FIELD_STYLE()
     };
     let activeOskEl = null;
     let modalCallback = null;
@@ -186,8 +196,9 @@ function fixPegon(t) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           rows: state.rows, hijriYear: state.hijriYear, showDate: state.showDate,
-          cutLine: state.cutLine, fontScale: state.fontScale, calX: state.calX,
-          calY: state.calY, gasUrl: state.gasUrl
+          cutLine: state.cutLine, paperMode: state.paperMode, fontScale: state.fontScale,
+          calX: state.calX, calY: state.calY, gasUrl: state.gasUrl,
+          fieldStyle: state.fieldStyle
         }));
       } catch (e) {}
     }
@@ -200,10 +211,19 @@ function fixPegon(t) {
           state.hijriYear = p.hijriYear || "1448";
           state.showDate = p.showDate !== false;
           state.cutLine = p.cutLine !== false;
+          state.paperMode = p.paperMode === "a4" ? "a4" : "a3";
           state.fontScale = Number(p.fontScale) || 100;
           state.calX = Number(p.calX) || 0;
           state.calY = Number(p.calY) || 0;
           state.gasUrl = p.gasUrl || DEFAULT_GAS_URL;
+          const defFs = DEFAULT_FIELD_STYLE();
+          if (p.fieldStyle && typeof p.fieldStyle === "object") {
+            ["s38", "s39", "s40", "mu"].forEach(k => {
+              const s = p.fieldStyle[k];
+              if (s) defFs[k] = { scale: Math.max(50, Math.min(160, Number(s.scale) || 100)), wrap: Boolean(s.wrap) };
+            });
+          }
+          state.fieldStyle = defFs;
           return;
         }
       } catch (e) {}
@@ -281,20 +301,65 @@ function fixPegon(t) {
       document.getElementById("hijriPreview").textContent = state.hijriYear.trim()
         ? `٢٥ جمادى الأولى ${toArabicDigits(state.hijriYear.trim())} هـ` : "-";
       document.getElementById("inGasUrl").value = state.gasUrl === DEFAULT_GAS_URL ? "" : state.gasUrl;
+
+      // Sinkronkan mode kertas A3 / A4
+      const isA4 = state.paperMode === "a4";
+      document.querySelectorAll('input[name="paperMode"]').forEach(r => r.checked = r.value === state.paperMode);
+      const pgStyle = document.getElementById("pageSizeStyle");
+      if (pgStyle) pgStyle.textContent = isA4 ? "@page { size: A4 landscape; margin: 0; }" : "@page { size: A3 portrait; margin: 0; }";
+      const cutRow = document.getElementById("cutLineRow");
+      if (cutRow) cutRow.style.display = isA4 ? "none" : "flex";
+      const pdfLabel = isA4 ? "Unduh PDF A4" : "Unduh PDF A3";
+      const btnPdf = document.getElementById("btnPdf");
+      if (btnPdf) btnPdf.textContent = pdfLabel;
+      const btnPdfPanel = document.getElementById("btnPdfPanel");
+      if (btnPdfPanel) btnPdfPanel.textContent = pdfLabel;
+      const lblStatSheets = document.getElementById("lblStatSheets");
+      if (lblStatSheets) lblStatSheets.textContent = isA4 ? "Lembar A4" : "Lembar A3";
+      const tip = document.getElementById("printTipText");
+      if (tip) {
+        tip.innerHTML = isA4
+          ? '<strong>Cara Simpan PDF A4:</strong> Klik <em>Cetak / Unduh PDF A4</em> → <strong>Save as PDF</strong> → Kertas <strong>A4 Landscape</strong> → Margins <strong>None</strong> → centang <strong>Background graphics</strong>.'
+          : '<strong>Cara Simpan PDF A3:</strong> Klik <em>Cetak / Unduh PDF A3</em> → <strong>Save as PDF</strong> → Kertas <strong>A3 Portrait</strong> → Margins <strong>None</strong> → centang <strong>Background graphics</strong>.';
+      }
+      const setMeta = document.getElementById("accSetelanMeta");
+      if (setMeta) setMeta.textContent = `${isA4 ? "A4" : "A3"} • ${state.hijriYear.trim() || "—"} H`;
+
+      // Sinkronkan kontrol A- / A+ / Wrap per kotak
+      ["s38", "s39", "s40", "mu"].forEach(k => {
+        const fs = (state.fieldStyle && state.fieldStyle[k]) || { scale: 100, wrap: false };
+        const valEl = document.getElementById("fcVal-" + k);
+        if (valEl) valEl.textContent = fs.scale + "%";
+        const wrapBtn = document.querySelector(`.fc-row[data-field="${k}"] .fc-wrap`);
+        if (wrapBtn) wrapBtn.classList.toggle("active", Boolean(fs.wrap));
+      });
     }
 
-    function fitSizeAttr(text, baseCqw) {
+    function fitSizeAttr(text, fieldKey) {
+      const baseCqw = FIELD_BASE_CQW[fieldKey] || 1.55;
+      const fs = (state.fieldStyle && state.fieldStyle[fieldKey]) || { scale: 100, wrap: false };
       const len = (text || "").trim().length;
-      const scale = Math.min(1, 30 / (len || 1));
-      if (scale === 1) return "";
-      return `style="font-size: calc(${(baseCqw * scale).toFixed(2)}cqw * var(--cert-font-scale));"`;
+      const autoThreshold = fs.wrap ? 44 : 24;
+      const autoScale = Math.min(1, autoThreshold / (len || 1));
+      const finalCqw = baseCqw * autoScale * (fs.scale / 100);
+      return `style="font-size: calc(${finalCqw.toFixed(2)}cqw * var(--cert-font-scale));"`;
+    }
+
+    function wrapCls(fieldKey) {
+      const fs = (state.fieldStyle && state.fieldStyle[fieldKey]);
+      return (fs && fs.wrap) ? " is-wrap" : "";
     }
 
     // Gelar di kotak Sanad: كياهي (putra) atau ياهي (putri), tanpa الحاج
     function beriGelar(nama) {
       if (!nama) return "";
-      const putri = /نزول|متم|نفيس|زعافة|حليمة/.test(nama.replace(/[\u064B-\u0652]/g, ""));
-      return (putri ? "ياهي " : "كياهي ") + nama;
+      const bersih = nama.trim().replace(/^(?:كياهي|كياھي|يٜاهي|ياهي)\s+/, "");
+      const putri = /نزول|متم|نفيس|زعافة|حليمة/.test(bersih.replace(/[\u064B-\u0652]/g, ""));
+      return (putri ? "ياهي " : "كياهي ") + bersih;
+    }
+
+    function pgCls(t) {
+      return (t && t.includes("\u08B4")) ? " pg" : "";
     }
 
     function buildCertHtml(r) {
@@ -309,11 +374,11 @@ function fixPegon(t) {
         <div class="${cls}">
           <img class="cert-bg" src="${BG_ORIG_SRC}" alt="Background Sanad" />
           <img class="cert-arrow-patch" src="${ARROW_YI_HARIR_SRC}" alt="" />
-          <div class="cert-field cert-s38" ${fitSizeAttr(s38, 2.1)}>${escapeHtml(s38)}</div>
-          <div class="cert-field cert-s39" ${fitSizeAttr(s39, 2.1)}>${escapeHtml(s39)}</div>
-          <div class="cert-field cert-s40" ${fitSizeAttr(s40, 2.1)}>${escapeHtml(s40)}</div>
-          ${dt ? `<div class="cert-field cert-date">${escapeHtml(dt)}</div>` : ""}
-          <div class="cert-field cert-muallim" ${fitSizeAttr(mu, 1.68)}>${escapeHtml(mu)}</div>
+          <div class="cert-field cert-s38${pgCls(s38)}${wrapCls("s38")}" ${fitSizeAttr(s38, "s38")}>${escapeHtml(s38)}</div>
+          <div class="cert-field cert-s39${pgCls(s39)}${wrapCls("s39")}" ${fitSizeAttr(s39, "s39")}>${escapeHtml(s39)}</div>
+          <div class="cert-field cert-s40${pgCls(s40)}${wrapCls("s40")}" ${fitSizeAttr(s40, "s40")}>${escapeHtml(s40)}</div>
+          ${dt ? `<div class="cert-field cert-date${pgCls(dt)}">${escapeHtml(dt)}</div>` : ""}
+          <div class="cert-field cert-muallim${pgCls(mu)}${wrapCls("mu")}" ${fitSizeAttr(mu, "mu")}>${escapeHtml(mu)}</div>
         </div>
       `;
     }
@@ -323,12 +388,21 @@ function fixPegon(t) {
       const fj = document.getElementById("filterJalur").value;
       const listEl = document.getElementById("santriList");
       const selectedAll = state.rows.filter(r => r.checked);
-      const sheetCount = Math.ceil(selectedAll.length / 2);
+      const isA4 = state.paperMode === "a4";
+      const sheetCount = isA4 ? selectedAll.length : Math.ceil(selectedAll.length / 2);
+      const paperLabel = isA4 ? "lembar A4" : "lembar A3";
+      const badgeTxt = `${selectedAll.length} sertifikat • ${sheetCount} ${paperLabel}`;
 
       document.getElementById("statTotal").textContent = state.rows.length;
       document.getElementById("statSelected").textContent = selectedAll.length;
       document.getElementById("statSheets").textContent = sheetCount;
-      document.getElementById("previewBadge").textContent = `${selectedAll.length} sertifikat • ${sheetCount} lembar A3`;
+      document.getElementById("previewBadge").textContent = badgeTxt;
+      const sumBox = document.getElementById("previewSummaryBox");
+      if (sumBox) sumBox.textContent = badgeTxt;
+      const accInputCount = document.getElementById("accInputCount");
+      if (accInputCount) accInputCount.textContent = `${state.rows.length} data`;
+      const accPreviewMeta = document.getElementById("accPreviewMeta");
+      if (accPreviewMeta) accPreviewMeta.textContent = `${selectedAll.length} terpilih`;
 
       const filtered = state.rows
         .map((r, idx) => ({ r, no: idx + 1 }))
@@ -351,7 +425,7 @@ function fixPegon(t) {
           <div class="santri-item ${r.checked ? "" : "unchecked"}" data-id="${escapeHtml(r.id)}">
             <input type="checkbox" class="row-chk" ${r.checked ? "checked" : ""} title="Ikut dicetak" />
             <div class="santri-main">
-              <div class="santri-title">${escapeHtml(mainName || "(tanpa nama)")}</div>
+              <div class="santri-title${pgCls(mainName)}">${escapeHtml(mainName || "(tanpa nama)")}</div>
               <div class="santri-meta">
                 <span class="badge" style="background:var(--forest);color:#fff;">#${no}</span>
                 <span class="badge ${tpl === "yi" ? "badge-yi" : "badge-wo"}">${tpl === "yi" ? "Yi Harir" : "Mbah Wo"}</span>
@@ -371,25 +445,42 @@ function fixPegon(t) {
 
     function renderPreview() {
       const stage = document.getElementById("previewStage");
+      const mSlot = document.getElementById("mobilePreviewSlot");
       const toPrint = state.rows.filter(r => r.checked);
       if (toPrint.length === 0) {
-        stage.innerHTML = `<div class="card" style="padding:36px 24px;text-align:center;color:var(--muted);width:100%;max-width:720px;">Belum ada santri yang dicentang untuk dicetak. Tambahkan data atau upload <strong>BIODATA.xlsx</strong>.</div>`;
+        const emptyHtml = `<div class="card" style="padding:28px 18px;text-align:center;color:var(--muted);width:100%;max-width:720px;">Belum ada santri yang dicentang. Centang nama di <strong>Daftar Siap Cetak</strong> atau klik <strong>Pilih Semua</strong>.</div>`;
+        stage.innerHTML = emptyHtml;
+        if (mSlot) mSlot.innerHTML = "";
         return;
       }
+      const isA4 = state.paperMode === "a4";
       const sheets = [];
-      for (let i = 0; i < toPrint.length; i += 2) {
-        const topItem = toPrint[i];
-        const botItem = toPrint[i + 1] || null;
-        sheets.push(`
-          <div class="a3-sheet">
-            <div class="a3-sheet-label">Lembar A3 #${Math.floor(i / 2) + 1} (297 × 420 mm)</div>
-            ${buildCertHtml(topItem)}
-            <div class="cut-line"></div>
-            ${botItem ? buildCertHtml(botItem) : `<div class="cert-empty-slot">Slot bawah kosong (jumlah santri ganjil)</div>`}
-          </div>
-        `);
+      if (isA4) {
+        toPrint.forEach((item, idx) => {
+          sheets.push(`
+            <div class="a4-sheet">
+              <div class="a3-sheet-label">Lembar A4 #${idx + 1} (297 × 210 mm)</div>
+              ${buildCertHtml(item)}
+            </div>
+          `);
+        });
+      } else {
+        for (let i = 0; i < toPrint.length; i += 2) {
+          const topItem = toPrint[i];
+          const botItem = toPrint[i + 1] || null;
+          sheets.push(`
+            <div class="a3-sheet">
+              <div class="a3-sheet-label">Lembar A3 #${Math.floor(i / 2) + 1} (297 × 420 mm)</div>
+              ${buildCertHtml(topItem)}
+              <div class="cut-line"></div>
+              ${botItem ? buildCertHtml(botItem) : `<div class="cert-empty-slot">Slot bawah kosong (jumlah santri ganjil)</div>`}
+            </div>
+          `);
+        }
       }
-      stage.innerHTML = sheets.join("");
+      const html = sheets.join("");
+      stage.innerHTML = html;
+      if (mSlot) mSlot.innerHTML = window.innerWidth < 768 ? html : "";
     }
 
     function renderAll() {
@@ -477,7 +568,7 @@ function fixPegon(t) {
         const s40 = String(r[colMap.s40] ?? "").trim();
         const mu  = String(r[colMap.mu]  ?? "").trim();
         if (!s38 && !s39 && !s40 && !mu) continue;
-        newRows.push(normalizeRow({ id: uid(), s38, s39, s40, mu, tpl: "auto", checked: true }));
+        newRows.push(normalizeRow({ id: uid(), s38, s39, s40, mu, tpl: "auto", checked: false }));
       }
       if (newRows.length === 0) { showToast("Tidak ditemukan baris data valid."); return; }
       const mode = document.querySelector('input[name="importMode"]:checked').value;
@@ -595,10 +686,10 @@ function fixPegon(t) {
           }
           clearForm();
         } else {
-          state.rows.push(normalizeRow({ id: uid(), s38, s39, s40, mu, tpl, checked: true }));
+          state.rows.push(normalizeRow({ id: uid(), s38, s39, s40, mu, tpl, checked: false }));
           document.getElementById("inSantriSimple").value = "";
           syncSimpleToAdvanced();
-          document.getElementById("inSantriSimple").focus();
+          if (window.innerWidth >= 768) document.getElementById("inSantriSimple").focus();
           showToast("Santri ditambahkan! Muallim tetap terpilih untuk entri cepat.");
         }
         renderAll();
@@ -623,9 +714,9 @@ function fixPegon(t) {
         const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         lines.forEach(line => {
           const cols = line.split("\t").map(c => c.trim());
-          if (cols.length >= 4) state.rows.push(normalizeRow({ id: uid(), s38: cols[0], s39: cols[1], s40: cols[2], mu: cols[3], tpl: "auto", checked: true }));
-          else if (cols.length === 2) state.rows.push(normalizeRow({ id: uid(), s38: defS38, s39: cols[0], s40: cols[1], mu: defMu, tpl: "auto", checked: true }));
-          else state.rows.push(normalizeRow({ id: uid(), s38: defS38, s39: cols[0], s40: "", mu: defMu, tpl: "auto", checked: true }));
+          if (cols.length >= 4) state.rows.push(normalizeRow({ id: uid(), s38: cols[0], s39: cols[1], s40: cols[2], mu: cols[3], tpl: "auto", checked: false }));
+          else if (cols.length === 2) state.rows.push(normalizeRow({ id: uid(), s38: defS38, s39: cols[0], s40: cols[1], mu: defMu, tpl: "auto", checked: false }));
+          else state.rows.push(normalizeRow({ id: uid(), s38: defS38, s39: cols[0], s40: "", mu: defMu, tpl: "auto", checked: false }));
         });
         document.getElementById("pasteArea").value = "";
         renderAll();
@@ -702,7 +793,38 @@ function fixPegon(t) {
       document.getElementById("rngFontScale").addEventListener("input", (e) => { state.fontScale = Number(e.target.value); applyCalibration(); saveState(); });
       document.getElementById("rngCalX").addEventListener("input", (e) => { state.calX = Number(e.target.value); applyCalibration(); saveState(); });
       document.getElementById("rngCalY").addEventListener("input", (e) => { state.calY = Number(e.target.value); applyCalibration(); saveState(); });
-      document.getElementById("btnResetCal").addEventListener("click", () => { state.fontScale = 100; state.calX = 0; state.calY = 0; applyCalibration(); saveState(); showToast("Kalibrasi direset."); });
+      document.querySelectorAll('input[name="paperMode"]').forEach(r => {
+        r.addEventListener("change", (e) => {
+          state.paperMode = e.target.value === "a4" ? "a4" : "a3";
+          applyCalibration(); renderAll();
+          showToast(state.paperMode === "a4" ? "Mode cetak: A4 tunggal." : "Mode cetak: A3 isi 2.");
+        });
+      });
+
+      document.getElementById("fieldControlsGrid").addEventListener("click", (e) => {
+        const row = e.target.closest(".fc-row");
+        if (!row) return;
+        const k = row.dataset.field;
+        const fs = state.fieldStyle[k] || (state.fieldStyle[k] = { scale: 100, wrap: false });
+        if (e.target.closest(".fc-dec")) fs.scale = Math.max(50, fs.scale - 10);
+        else if (e.target.closest(".fc-inc")) fs.scale = Math.min(160, fs.scale + 10);
+        else if (e.target.closest(".fc-wrap")) fs.wrap = !fs.wrap;
+        else return;
+        applyCalibration(); renderPreview(); saveState();
+      });
+
+      const btnPrintPanel = document.getElementById("btnPrintPanel");
+      if (btnPrintPanel) btnPrintPanel.addEventListener("click", () => document.getElementById("btnPrintA3").click());
+      const btnCsvPanel = document.getElementById("btnCsvPanel");
+      if (btnCsvPanel) btnCsvPanel.addEventListener("click", () => document.getElementById("btnExportCsv").click());
+      window.addEventListener("resize", () => { if (state.rows.some(r => r.checked)) renderPreview(); });
+
+      document.getElementById("btnResetCal").addEventListener("click", () => {
+        state.fontScale = 100; state.calX = 0; state.calY = 0;
+        state.fieldStyle = DEFAULT_FIELD_STYLE();
+        applyCalibration(); renderPreview(); saveState();
+        showToast("Kalibrasi & ukuran teks direset.");
+      });
 
       document.getElementById("btnOpenSync").addEventListener("click", () => {
         document.getElementById("inGasUrl").value = state.gasUrl === DEFAULT_GAS_URL ? "" : state.gasUrl;
@@ -734,9 +856,7 @@ function fixPegon(t) {
     renderAll();
     if (state.gasUrl) syncPull(true);
   
-new MutationObserver(() => document.querySelectorAll(".cert-field,.santri-title").forEach(el =>
-  el.classList.toggle("pg", el.textContent.includes("\u08B4")))).observe(document.body, { childList: true, subtree: true });
-document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classList.toggle("pg", el.textContent.includes("\u08B4")));
+
 
 // ===== Tampilan, alur muallim, OSK, dan unduh PDF =====
 (() => {
@@ -746,10 +866,10 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
 
   function setView(v) {
     closeOsk();
-    document.querySelectorAll("[data-view]").forEach(c => c.hidden = c.dataset.view !== v);
-    document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === v));
+    const map = { input: "accInput", daftar: "accInput", setelan: "accSetelan", preview: "accPreview" };
+    const target = document.getElementById(map[v] || "accInput");
+    if (target) target.open = true;
   }
-  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
 
   // Langkah 1: pilih muallim. Langkah 2: ketik nama.
   picker.innerHTML = "<h3>Pilih muallim</h3>" + [...sel.options].map(o => {
@@ -801,50 +921,88 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
   done.onclick = () => { document.activeElement.blur(); closeOsk(); };
   $(".osk-actions").append(done);
   nama.addEventListener("keydown", (e) => { if (e.key === "Enter") $("#btnAddOrSave").click(); });
-  $("#btnAddOrSave").addEventListener("click", closeOsk);
+  $("#btnAddOrSave").addEventListener("click", () => { if (innerWidth < 768) closeOsk(); });
 
-  // PDF A3 digambar langsung, sehingga ukurannya sama di HP maupun laptop
+  // Helper gambar teks RTL (1 baris atau wrap) di Canvas PDF
+  function wrapArabicLines(ctx, text, maxW) {
+    const words = text.split(/\s+/).filter(Boolean);
+    if (words.length <= 1) return [text];
+    const lines = [];
+    let cur = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = cur + " " + words[i];
+      if (ctx.measureText(test).width <= maxW) cur = test;
+      else { lines.push(cur); cur = words[i]; }
+    }
+    lines.push(cur);
+    return lines;
+  }
+
+  // PDF A3 (isi 2) / A4 (tunggal) digambar langsung, sehingga ukurannya sama di HP maupun laptop
   const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   async function downloadPdf(satu) {
     const rows = satu ? [satu] : state.rows.filter(r => r.checked);
     if (!rows.length) return showToast("Pilih minimal 1 santri.");
     if (!window.jspdf) return showToast("Pustaka PDF belum termuat. Periksa internet.");
-    showToast("Menyiapkan PDF...");
+    const isA4 = state.paperMode === "a4";
+    showToast(isA4 ? "Menyiapkan PDF A4..." : "Menyiapkan PDF A3...");
     await Promise.all(["400 40px Amiri", "400 40px 'Scheherazade New'"].map(f => document.fonts.load(f, "سند\u08B4")));
     const bg = await load(BG_ORIG_SRC), arrow = await load(ARROW_YI_HARIR_SRC);
     const K = 8, W = 297 * 4, H = 198 * 4, S = K / 4; // 8 px per mm (±200 dpi)
-    const cv = document.createElement("canvas"); cv.width = 297 * K; cv.height = 420 * K;
+    const pageH = isA4 ? 210 : 420;
+    const perPage = isA4 ? 1 : 2;
+    const cv = document.createElement("canvas"); cv.width = 297 * K; cv.height = pageH * K;
     const g = cv.getContext("2d");
     const host = document.createElement("div");
     host.style.cssText = `position:fixed;left:-9999px;top:0;width:${W}px`;
     document.body.append(host);
-    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a3", compress: true });
-    for (let i = 0; i < rows.length; i += 2) {
+    const pdf = isA4
+      ? new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "landscape", compress: true })
+      : new window.jspdf.jsPDF({ unit: "mm", format: "a3", orientation: "portrait", compress: true });
+    for (let i = 0; i < rows.length; i += perPage) {
       g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
-      rows.slice(i, i + 2).forEach((r, n) => {
+      rows.slice(i, i + perPage).forEach((r, n) => {
         host.innerHTML = buildCertHtml(r);
         const cert = host.firstElementChild; cert.style.width = W + "px";
         cert.querySelectorAll(".cert-field").forEach(el => el.classList.toggle("pg", el.textContent.includes("\u08B4")));
-        const x = 0, y = (n ? 222 : 0) * K;
+        const x = 0, y = isA4 ? 6 * K : (n ? 222 : 0) * K;
         g.drawImage(bg, x, y, W * S, H * S);
         if (cert.classList.contains("is-yi")) g.drawImage(arrow, x + W * S * .625, y + H * S * .7, W * S * .04, H * S * .085);
         cert.querySelectorAll(".cert-field").forEach(el => {
           const text = el.textContent.trim(); if (!text) return;
           const cs = getComputedStyle(el), w = el.offsetWidth * S, h = el.offsetHeight * S;
+          const padR = parseFloat(cs.paddingRight) * S || 0;
+          const padL = parseFloat(cs.paddingLeft) * S || 0;
+          const maxW = Math.max(20, w - padR - padL);
+          const isWrap = el.classList.contains("is-wrap");
           let size = parseFloat(cs.fontSize) * S;
           const font = () => g.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
           font();
-          while (g.measureText(text).width > w && size > 10) { size--; font(); }
-          g.fillStyle = cs.color; const right = el.matches(".cert-date,.cert-muallim"); g.textAlign = right ? "right" : "center"; g.textBaseline = "middle"; g.direction = "rtl";
-          g.fillText(text, x + el.offsetLeft * S + w * ((right ? 1 : .5) + state.calX / 100), y + el.offsetTop * S + h * (.5 + state.calY / 100));
+          g.fillStyle = cs.color; g.textAlign = "right"; g.textBaseline = "middle"; g.direction = "rtl";
+          const xRight = x + (el.offsetLeft + el.offsetWidth) * S - padR + w * (state.calX / 1000);
+          const yCenter = y + el.offsetTop * S + h * (.5 + state.calY / 1000);
+          if (isWrap) {
+            let lines = wrapArabicLines(g, text, maxW);
+            while (lines.some(ln => g.measureText(ln).width > maxW) && size > 10) {
+              size--; font(); lines = wrapArabicLines(g, text, maxW);
+            }
+            const lh = size * 1.12;
+            const startY = yCenter - ((lines.length - 1) * lh) / 2;
+            lines.forEach((ln, idx) => g.fillText(ln, xRight, startY + idx * lh));
+          } else {
+            while (g.measureText(text).width > maxW && size > 10) { size--; font(); }
+            g.fillText(text, xRight, yCenter);
+          }
         });
       });
-      if (state.cutLine) { g.strokeStyle = "#999"; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(40, 210 * K); g.lineTo(cv.width - 40, 210 * K); g.stroke(); }
-      if (i) pdf.addPage("a3");
-      pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", 0, 0, 297, 420);
+      if (!isA4 && state.cutLine) {
+        g.strokeStyle = "#999"; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(40, 210 * K); g.lineTo(cv.width - 40, 210 * K); g.stroke();
+      }
+      if (i) isA4 ? pdf.addPage("a4", "landscape") : pdf.addPage("a3", "portrait");
+      pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", 0, 0, 297, pageH);
     }
     host.remove();
-    pdf.save("sanad-a3.pdf");
+    pdf.save(isA4 ? "sanad-a4.pdf" : "sanad-a3.pdf");
     if ($("#chkLepas").checked) {
       rows.forEach(r => r.checked = false);
       renderAll(); saveState();
@@ -853,6 +1011,8 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
   }
   const unduh = (satu) => downloadPdf(satu).catch(e => { console.error(e); showToast("PDF gagal dibuat."); });
   $("#btnPdf").onclick = () => unduh();
+  const btnPdfPanel = $("#btnPdfPanel");
+  if (btnPdfPanel) btnPdfPanel.onclick = () => unduh();
   $("#santriList").addEventListener("click", (e) => {
     if (!e.target.closest(".row-dl")) return;
     const id = e.target.closest(".santri-item").dataset.id;
@@ -910,7 +1070,7 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
   box.innerHTML = `<header><h3>Akses Mode Admin</h3></header>
     <p>Masukkan kata sandi untuk membuka unduh PDF, cetak, dan sinkronisasi Google Sheet.</p>
     <label for="inKunci">Kata Sandi</label><div id="slotKunci"></div>
-    <details><summary>URL Apps Script</summary><div id="slotUrl"></div></details>
+    <div id="slotUrl" hidden></div>
     <p id="pesan" role="status"></p>
     <div class="baris admin-saja" id="slotSheet"></div>
     <div class="baris"><button type="button" id="btnLokal">Masuk Mode Lokal</button><button type="button" id="btnVerif">Verifikasi &amp; Masuk</button></div>`;
