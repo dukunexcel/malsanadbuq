@@ -752,7 +752,7 @@
       <p>Tempel URL Aplikasi Web hasil deploy file <strong>Code.gs</strong> di Google Sheets. Setelah tersambung, semua data di kantor, rumah, dan HP akan ikut tersinkron otomatis.</p>
       <div class="field">
         <label>URL Apps Script Web App (berakhiran /exec)</label>
-        <input type="url" id="inGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <input type="url" id="inGasUrl" placeholder="https://script.google.com/macros/s/AKfycbzxFEVkC9oVEwh1F9TPw-AmZrBWhz9631JKKMEQahTvCGqWOlSpOfz1QHc_ouJP49bd/exec" />
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:8px;">
         <button type="button" class="btn-forest btn-sm" id="btnSyncPull">⬇️ Tarik dari Sheet</button>
