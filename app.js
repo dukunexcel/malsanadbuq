@@ -51,7 +51,12 @@ function fixPegon(t) {
         adv.open = true;
         return;
       }
+      if (!key) {
+        infoBar.textContent = "Pilih salah satu muallim di atas untuk mulai mengisi data santri.";
+        return;
+      }
       const cfg = MUALLIM_MAP[key];
+      if (!cfg) return;
       infoBar.textContent = `Otomatis: ${cfg.label} • Sanad 38: ${cfg.s38}` + (cfg.s39 ? ` • Sanad 39: ${cfg.s39}` : "");
       document.getElementById("inS38").value = cfg.s38;
       document.getElementById("inMuallim").value = cfg.mu;
@@ -1094,10 +1099,13 @@ function fixPegon(t) {
 (() => {
   const simpan = (v) => { try { localStorage.setItem("buq_admin", v ? "1" : ""); } catch (e) {} };
   const setAdmin = (v) => document.body.classList.toggle("admin", v);
-  const masuk = document.createElement("button");
-  masuk.type = "button"; masuk.id = "btnMasuk"; masuk.className = "btn-primary"; masuk.textContent = "Masuk admin";
+  let masuk = document.getElementById("btnMasuk");
+  if (!masuk) {
+    masuk = document.createElement("button");
+    masuk.type = "button"; masuk.id = "btnMasuk"; masuk.className = "btn-primary btn-sm"; masuk.textContent = "Masuk Admin";
+    document.querySelector(".top-actions").append(masuk);
+  }
   masuk.onclick = () => document.getElementById("btnOpenSync").click();
-  document.querySelector(".top-actions").append(masuk);
   async function cekAdmin() {
     const k = getKunci(), url = (state.gasUrl || "").trim();
     if (!k || !url) { setAdmin(false); simpan(false); return; }
