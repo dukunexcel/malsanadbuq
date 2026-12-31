@@ -215,7 +215,7 @@ function fixPegon(t) {
     async function syncPull(silent) {
       const url = (state.gasUrl || "").trim();
       if (!url) { if (!silent) showToast("Isi URL Google Apps Script dulu."); return; }
-      if (!getKunci()) { setSyncStatus("", "Isi kunci akses di Sinkronisasi"); if (!silent) showToast("Isi kunci akses dulu."); return; }
+      if (!getKunci()) { setSyncStatus("", "Mode tamu"); if (!silent) showToast("Isi kunci akses dulu."); return; }
       setSyncStatus("busy", "Menarik data dari Google Sheet...");
       try {
         const res = await fetch(url + (url.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(getKunci()), { method: "GET" });
@@ -240,7 +240,7 @@ function fixPegon(t) {
     async function syncPush(silent) {
       const url = (state.gasUrl || "").trim();
       if (!url) { if (!silent) showToast("Isi URL Google Apps Script dulu."); return; }
-      if (!getKunci()) { setSyncStatus("", "Isi kunci akses di Sinkronisasi"); if (!silent) showToast("Isi kunci akses dulu."); return; }
+      if (!getKunci()) { setSyncStatus("", "Mode tamu"); if (!silent) showToast("Isi kunci akses dulu."); return; }
       setSyncStatus("busy", "Menyimpan ke Google Sheet...");
       try {
         const res = await fetch(url, {
@@ -280,7 +280,7 @@ function fixPegon(t) {
       document.getElementById("chkShowDate").checked = state.showDate;
       document.getElementById("hijriPreview").textContent = state.hijriYear.trim()
         ? `٢٥ جمادى الأولى ${toArabicDigits(state.hijriYear.trim())} هـ` : "-";
-      document.getElementById("inGasUrl").value = state.gasUrl;
+      document.getElementById("inGasUrl").value = state.gasUrl === DEFAULT_GAS_URL ? "" : state.gasUrl;
     }
 
     function fitSizeAttr(text, baseCqw) {
@@ -360,6 +360,7 @@ function fixPegon(t) {
               </div>
             </div>
             <div class="item-btns">
+              <button type="button" class="btn-primary btn-xs row-dl" title="Unduh PDF nama ini">⬇</button>
               <button type="button" class="btn-light btn-xs row-edit" title="Edit data">✏️</button>
               <button type="button" class="btn-danger btn-xs row-del" title="Hapus">🗑</button>
             </div>
@@ -704,7 +705,7 @@ function fixPegon(t) {
       document.getElementById("btnResetCal").addEventListener("click", () => { state.fontScale = 100; state.calX = 0; state.calY = 0; applyCalibration(); saveState(); showToast("Kalibrasi direset."); });
 
       document.getElementById("btnOpenSync").addEventListener("click", () => {
-        document.getElementById("inGasUrl").value = state.gasUrl;
+        document.getElementById("inGasUrl").value = state.gasUrl === DEFAULT_GAS_URL ? "" : state.gasUrl;
         document.getElementById("syncModal").classList.add("open");
       });
       document.getElementById("syncClose").addEventListener("click", () => document.getElementById("syncModal").classList.remove("open"));
@@ -804,8 +805,8 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
 
   // PDF A3 digambar langsung, sehingga ukurannya sama di HP maupun laptop
   const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  async function downloadPdf() {
-    const rows = state.rows.filter(r => r.checked);
+  async function downloadPdf(satu) {
+    const rows = satu ? [satu] : state.rows.filter(r => r.checked);
     if (!rows.length) return showToast("Pilih minimal 1 santri.");
     if (!window.jspdf) return showToast("Pustaka PDF belum termuat. Periksa internet.");
     showToast("Menyiapkan PDF...");
@@ -844,8 +845,22 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
     }
     host.remove();
     pdf.save("sanad-a3.pdf");
+    if ($("#chkLepas").checked) {
+      rows.forEach(r => r.checked = false);
+      renderAll(); saveState();
+      if (state.gasUrl) syncPush(true);
+    }
   }
-  $("#btnPdf").onclick = () => downloadPdf().catch(e => { console.error(e); showToast("PDF gagal dibuat."); });
+  const unduh = (satu) => downloadPdf(satu).catch(e => { console.error(e); showToast("PDF gagal dibuat."); });
+  $("#btnPdf").onclick = () => unduh();
+  $("#santriList").addEventListener("click", (e) => {
+    if (!e.target.closest(".row-dl")) return;
+    const id = e.target.closest(".santri-item").dataset.id;
+    unduh(state.rows.find(r => r.id === id));
+  });
+  $(".stats-row").insertAdjacentHTML("afterend", '<label class="admin-lepas"><input type="checkbox" id="chkLepas" checked> Lepas centang setelah diunduh</label>');
+  try { $("#chkLepas").checked = localStorage.getItem("buq_lepas") !== "0"; } catch (e) {}
+  $("#chkLepas").onchange = (e) => { try { localStorage.setItem("buq_lepas", e.target.checked ? "1" : "0"); } catch (x) {} };
 
   document.querySelectorAll(".card [data-tab]").forEach(b => b.addEventListener("click", closeOsk));
   setView("input"); applyKbd();
@@ -856,11 +871,7 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
   url.closest(".field").insertAdjacentHTML("afterend", '<div class="field"><label>Kunci akses</label><input type="password" id="inKunci" autocomplete="off" style="width:100%;font-size:16px;padding:8px 10px" /></div>');
   const k = document.getElementById("inKunci");
   k.value = getKunci();
-  k.addEventListener("change", () => {
-    window.kunciSementara = k.value.trim();
-    try { localStorage.setItem("buq_kunci", k.value.trim()); } catch (e) {}
-    syncPull(false); // tarik dulu agar data Sheet tidak tertimpa data lokal
-  });
+
 })();
 
 // ===== Mode tamu dan admin =====
@@ -880,12 +891,57 @@ document.querySelectorAll(".cert-field,.santri-title").forEach(el => el.classLis
     } catch (e) {} // offline: pakai status terakhir
   }
   try { setAdmin(localStorage.getItem("buq_admin") === "1" && Boolean(getKunci())); } catch (e) {}
-  document.getElementById("inKunci").addEventListener("change", cekAdmin);
   cekAdmin();
   // Tahan unduh, cetak, dan CSV untuk tamu
   document.addEventListener("click", (e) => {
-    if (!document.body.classList.contains("admin") && e.target.closest("#btnPdf,#btnPrintA3,#btnExportCsv")) {
+    if (!document.body.classList.contains("admin") && e.target.closest("#btnPdf,#btnPrintA3,#btnExportCsv,.row-dl")) {
       e.stopImmediatePropagation(); e.preventDefault();
     }
   }, true);
+})();
+
+// ===== Jendela Akses Mode Admin =====
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const wrap = $("syncModal"), box = wrap.querySelector(".modal");
+  const url = $("inGasUrl"), kunci = $("inKunci"), simpanUrl = $("btnSyncSaveUrl");
+  const tarik = $("btnSyncPull"), kirim = $("btnSyncPush"), tutup = $("syncClose");
+  box.classList.add("akses");
+  box.innerHTML = `<header><h3>Akses Mode Admin</h3></header>
+    <p>Masukkan kata sandi untuk membuka unduh PDF, cetak, dan sinkronisasi Google Sheet.</p>
+    <label for="inKunci">Kata Sandi</label><div id="slotKunci"></div>
+    <details><summary>URL Apps Script</summary><div id="slotUrl"></div></details>
+    <p id="pesan" role="status"></p>
+    <div class="baris admin-saja" id="slotSheet"></div>
+    <div class="baris"><button type="button" id="btnLokal">Masuk Mode Lokal</button><button type="button" id="btnVerif">Verifikasi &amp; Masuk</button></div>`;
+  tutup.textContent = "✕"; tutup.setAttribute("aria-label", "Tutup");
+  box.querySelector("header").append(tutup);
+  kunci.removeAttribute("style"); kunci.placeholder = "Masukkan kata sandi admin";
+  $("slotKunci").append(kunci);
+  url.placeholder = "Kosong = URL bawaan";
+  $("slotUrl").append(url, simpanUrl);
+  const keluar = document.createElement("button");
+  keluar.type = "button"; keluar.textContent = "Keluar Admin";
+  $("slotSheet").append(tarik, kirim, keluar);
+
+  const pesan = (t) => $("pesan").textContent = t;
+  const simpan = (k, admin) => {
+    window.kunciSementara = k;
+    try { localStorage.setItem("buq_kunci", k); localStorage.setItem("buq_admin", admin ? "1" : ""); } catch (e) {}
+    document.body.classList.toggle("admin", admin);
+  };
+  $("btnOpenSync").addEventListener("click", () => { pesan(""); $("btnVerif").hidden = document.body.classList.contains("admin"); });
+  $("btnLokal").onclick = () => { simpan("", false); tutup.click(); };
+  keluar.onclick = () => { simpan("", false); kunci.value = ""; tutup.click(); };
+  $("btnVerif").onclick = async () => {
+    const k = kunci.value.trim(), u = url.value.trim() || DEFAULT_GAS_URL;
+    if (!k) return pesan("Isi kata sandi dulu.");
+    pesan("Memeriksa...");
+    try {
+      const d = await (await fetch(u + "?key=" + encodeURIComponent(k))).json();
+      if (!d.ok) return pesan(d.error === "kunci" ? "Kata sandi salah." : "Server menolak permintaan.");
+      state.gasUrl = u; saveState(); simpan(k, true); tutup.click(); syncPull(false);
+    } catch (e) { pesan("Server tidak bisa dihubungi. Periksa internet dan URL."); }
+  };
+  kunci.addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnVerif").click(); });
 })();

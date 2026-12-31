@@ -361,3 +361,22 @@ body:not(.admin) .cert::after{content:"CONTOH";position:absolute;inset:0;display
   body:not(.admin)>*{display:none!important}
   body:not(.admin)::after{content:"Cetak hanya untuk admin."}
 }
+
+/* ===== Jendela admin ===== */
+.modal.akses{background:#122b27;color:#e8f1ee;border:1px solid #2c4d46;max-width:440px;max-height:90vh;overflow:auto}
+.akses header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2c4d46;padding-bottom:10px;margin-bottom:14px}
+.akses h3{margin:0;color:#fff;font:700 19px Georgia,serif}
+.akses p,.akses summary{color:#a9c2bc}
+.akses label{display:block;font-weight:700;margin-bottom:6px}
+.akses input{width:100%;background:#0e2420;color:#fff;border:1px solid #2c4d46;font-size:16px;padding:10px;border-radius:9px}
+.akses details{margin-top:12px;background:#183a34;border:1px dashed #2c4d46;border-radius:9px;padding:10px}
+.akses summary{cursor:pointer;font-weight:700}
+.akses details input{margin:10px 0 8px}
+.akses .baris{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:10px}
+.akses button{min-height:40px;background:none;color:#6fd3c0;border-color:#4fb8a6}
+.akses #btnVerif{background:#5cc8b4;color:#0c211d}
+.akses [hidden],body:not(.admin) .akses .admin-saja{display:none}
+
+.admin-lepas{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:13px}
+body:not(.admin) :is(.row-dl,.admin-lepas){display:none!important}
+.item-btns button{min-width:36px;min-height:32px}
