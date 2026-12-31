@@ -1,263 +1,1198 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Generator Sanad A3 (2-Up) — Bustan Usyaqil Qur'an</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRImo Statement Reader</title>
+
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#00529C">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" crossorigin="anonymous" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
+
+    <style>
+:root{--blue:#00529C;--dark:#003B73;--orange:#F37021;--bg:#F3F6FA;--line:#E5EAF1;--muted:#667085;--in:#15803D;--out:#C81E1E}
+body{background:var(--bg);color:#182230;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.num,.acc-column{font-variant-numeric:tabular-nums}.min-w-0{min-width:0}
+.app-topbar{position:sticky;top:0;z-index:1030;background:var(--dark);color:#fff;height:56px;padding:0 12px}
+.topbar-inner{max-width:960px;height:100%;margin:auto;display:flex;align-items:center;gap:10px}
+.brand-title{font-size:1rem;font-weight:700;margin:0}.brand-sub{font-size:.75rem;opacity:.8;margin:0}
+.topbar-btn{min-height:38px;min-width:38px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:.85rem;padding:0 12px}
+.topbar-btn-accent{background:var(--orange)}
+.app-shell{max-width:960px;margin:auto;padding:12px}
+.panel-card,.recap-section,.file-section,.summary{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.empty-state{text-align:center;padding:40px 20px}.empty-icon{font-size:2.5rem;margin-bottom:8px}
+#controlPanel{position:sticky;top:56px;z-index:1010;background:var(--bg);padding:8px 0}
+#searchInput,.btn-filter{min-height:42px;border-radius:12px}
+.btn-filter{background:#fff;border:1px solid var(--line);font-weight:600;white-space:nowrap}
+.segmented{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#E6ECF4;border-radius:12px;padding:4px;margin-top:8px}
+.filter-chip{border:0;background:none;border-radius:9px;min-height:34px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.filter-chip.active{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sheet{height:auto!important;max-height:85vh;border-radius:18px 18px 0 0;max-width:640px;margin:auto}
+.sheet .form-switch{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.sheet .form-switch input{order:2;margin:0}
+.summary{background:var(--blue);border:0;color:#fff;padding:16px}
+.summary small{opacity:.8}.summary .big{font-size:1.75rem;font-weight:700;line-height:1.25}
+.summary-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);color:#182230;border-radius:10px;overflow:hidden;margin-top:12px}
+.summary-row>div{background:#fff;padding:8px;font-size:clamp(.7rem,3.2vw,.92rem);font-weight:700}
+.summary-row small{display:block;font-weight:500;color:var(--muted)}
+.file-title{font-size:.95rem;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+summary.file-title{display:list-item;cursor:pointer;margin:0}details[open]>summary.file-title{margin-bottom:10px}
+.tx-day{font-size:.75rem;font-weight:700;color:var(--muted);padding:12px 0 2px}
+.tx-card{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.tx-card:last-child{border:0}
+.tx-desc{font-size:.86rem;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.tx-desc.open,.pdf-mode .tx-desc{display:block}
+.tx-meta,.tx-bal{font-size:.72rem;color:var(--muted)}.tx-meta{margin-top:2px}
+.tx-side{text-align:right;white-space:nowrap}.tx-amount{font-size:.9rem;font-weight:700}
+.text-debet{color:var(--in)!important}.text-kredit{color:var(--out)!important}
+.recap-mobile-grid{display:grid;gap:8px}.recap-mini-card{border:1px solid var(--line);border-radius:10px;padding:10px}
+.recap-mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:6px;font-size:.78rem}
+.acc-table{font-size:.78rem;margin:0}.acc-table thead th{background:var(--dark);color:#fff;text-align:center;white-space:nowrap}
+.acc-column{font-weight:600;white-space:nowrap}
+.btn-del-row{border:0;background:#FEF2F2;color:var(--out);border-radius:8px;padding:4px 10px;font-size:.75rem}
+#csvFiles{display:none}
+@media print{.no-print{display:none!important}body{background:#fff}}
+</style>
 </head>
 <body>
-  <header class="topbar no-print">
-    <div class="brand">
-      <div class="brand-badge">سند</div>
-      <div>
-        <h1>Generator Sanad A3 (2-Up)</h1>
-        <p class="sync-status"><span class="sync-dot ok" id="syncDot"></span> <span id="syncLabel">Terhubung Google Sheet</span></p>
-      </div>
+
+<!-- TOP BAR RINGKAS -->
+<header class="app-topbar no-print">
+    <div class="topbar-inner">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+            <img src="./icon-192.png" alt="Logo" width="32" height="32" style="border-radius:8px; flex-shrink:0; background:#fff;">
+            <div class="min-w-0">
+                <h1 class="brand-title text-truncate">BRImo Reader</h1>
+                <p class="brand-sub text-truncate" id="topSubtitle">Siap membaca CSV e-Statement</p>
+            </div>
+        </div>
+        <input type="file" id="csvFiles" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain" multiple>
+        <button type="button" class="topbar-btn topbar-btn-accent ms-auto" onclick="document.getElementById('csvFiles').click()">+ CSV</button>
+        <div class="dropdown">
+            <button type="button" class="topbar-btn" data-bs-toggle="dropdown" aria-label="Menu">⋮</button>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li><button class="dropdown-item py-2" type="button" onclick="bukaArsip()">Arsip tersimpan (<span id="vaultBadgeCount">0</span>)</button></li>
+                <li><button class="dropdown-item py-2" type="button" id="btnExcel" onclick="eksporKeExcel()" disabled>Unduh Excel</button></li>
+                <li><button class="dropdown-item py-2" type="button" id="btnPdf" onclick="eksporKePdf()" disabled>Simpan PDF (F4)</button></li>
+            </ul>
+        </div>
     </div>
-    <div class="top-actions">
-      <button type="button" class="btn-ghost-light btn-sm" id="btnOpenSync">☁️ Sinkronisasi</button>
-      <button type="button" class="btn-ghost-light btn-sm" id="btnExportCsv">⬇ Simpan CSV</button>
-      <button type="button" class="btn-primary" id="btnPrintA3">Cetak</button>
-      <button type="button" class="btn-primary" id="btnPdf">Unduh PDF A3</button>
+</header>
+
+<main class="app-shell">
+    <!-- Status Toast/Alert -->
+    <div id="statusInfo" class="alert d-none py-2 px-3 small rounded-3 no-print mb-2" role="alert"></div>
+    <div id="savePromptBar" class="panel-card d-none no-print py-2 px-3 mb-2" style="border-left: 4px solid var(--bri-orange);">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="small" id="savePromptText">File siap dibaca.</div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-primary fw-semibold" onclick="simpanFileAktifKeArsip()">Simpan ke Arsip</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tutupPromptSimpan()">Baca Saja</button>
+            </div>
+        </div>
     </div>
-  </header>
 
-  <main class="workspace">
-    <!-- LEFT PANEL -->
-    <section class="panel-stack no-print">
-      <nav class="views"><button type="button" data-go="input" class="on">Input</button><button type="button" data-go="daftar">Daftar</button><button type="button" data-go="setelan">Setelan</button></nav>
-      <div class="card" data-view="input">
-        <div class="card-header">
-          <h2>✏️ Input Data Santri</h2>
-          <button type="button" class="btn-light btn-xs" id="btnToggleOsk">⌨️ Sembunyikan OSK</button>
+    <!-- Empty State (saat belum ada file) -->
+    <section id="emptyState" class="panel-card empty-state no-print">
+        <div class="empty-icon">📄</div>
+        <h2 class="h5 fw-bold mb-2">Belum Ada File CSV</h2>
+        <p class="text-muted small mx-auto mb-3" style="max-width: 440px;">
+            Pilih file CSV e-Statement BRImo dari perangkat, atau langsung kirim lewat menu <strong>Bagikan → BRImo Reader</strong> dari BRImo / WhatsApp / File Manager.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <button type="button" class="btn btn-primary fw-semibold px-4" onclick="document.getElementById('csvFiles').click()">
+                Pilih File CSV
+            </button>
+            <button type="button" class="btn btn-outline-primary fw-semibold px-3 d-none" id="btnEmptyVault" onclick="bukaArsip()">
+                Buka Arsip (<span id="emptyVaultCount">0</span>)
+            </button>
         </div>
-        <div class="card-body">
-          <div class="tabs">
-            <button type="button" class="tab-btn active" data-tab="manual">Ketik Manual</button>
-            <button type="button" class="tab-btn" data-tab="excel">Upload Excel/CSV</button>
-            <button type="button" class="tab-btn" data-tab="paste">Tempel Tabel</button>
-          </div>
-
-          <div class="tab-pane active" id="tab-manual">
-            <div id="picker" class="picker"></div>
-            <button type="button" id="chosen" class="chosen"></button>
-            <div class="field" id="selField">
-              <label>1. Pilih Muallim <span class="hint">Posisi 39 / 40 &amp; jalur otomatis</span></label>
-              <select id="inMuallimSelect" style="font-size:13px; padding:8px 10px; font-weight:600; color:var(--forest);">
-                <optgroup label="Jalur Yi Harir — Santri Otomatis Kotak 40">
-                  <option value="mahfudz">محمد محفوظ حرير الحاج (Kiai Mahfudz Harir)</option>
-                  <option value="salam">محمد عبد الله سلام الحاج (Kiai M. Abdullah Salam)</option>
-                  <option value="nuzul">نزول السكينة حرير الحاجة (Nyai Nuzulus Sakinah Harir)</option>
-                  <option value="mutam">متمّمة الحاجة (Nyai Mutammimah)</option>
-                </optgroup>
-                <optgroup label="Jalur Mbah Wo — Santri Otomatis Kotak 39">
-                  <option value="warosy">محمّد ورش عبد الله الحاج (Kiai M. Warosy Abdullah)</option>
-                  <option value="nafis">نفيس العين الحاجة (Nyai Nafisatul 'Ain)</option>
-                  <option value="zaafah">زعافة الحاجة (Nyai Za'afah)</option>
-                  <option value="halimah">حليمة الحاجة (Nyai Halimah)</option>
-                  <option value="zainuri">عبد الله زينوري الحاج (Kiai Abdullah Zainuri)</option>
-                </optgroup>
-                <option value="custom">Lainnya (isi manual di bawah)</option>
-              </select>
-              <div id="muallimInfoBar" style="margin-top:6px; background:var(--sage-soft); border:1px solid var(--border); border-radius:8px; padding:5px 9px; font-size:11.5px; color:var(--forest); font-weight:600;"></div>
-            </div>
-
-            <div class="field">
-              <label>2. Ketik Nama Santri <span class="hint">Gunakan OSK Arab / Pegon di bawah</span></label>
-              <input type="text" id="inSantriSimple" class="rtl-input" placeholder="مثال: محمد مجتبى / ليلي وحيو افريدا بنت سوياتنا" data-osk-label="Nama Santri" />
-            </div>
-
-            <details class="cal-details" id="advDetails" style="margin-bottom:8px;">
-              <summary style="font-size:11.5px; color:var(--muted);">Mode lanjutan (ubah manual Sanad 38 / 39 / 40 / Jalur)</summary>
-              <div class="grid-2" style="margin-top:8px;">
-                <div class="field">
-                  <label>Sanad 38 <span class="hint">Tanpa gelar</span></label>
-                  <input type="text" id="inS38" class="rtl-input" placeholder="مثال: حرير محمد" data-osk-label="Sanad 38" />
-                </div>
-                <div class="field">
-                  <label>Jalur Template</label>
-                  <select id="inTemplate">
-                    <option value="auto">Otomatis (cek Sanad 38)</option>
-                    <option value="yi">Yi Harir (panah tengah)</option>
-                    <option value="wo">Mbah Wo (panah bawah)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label>Sanad 39</label>
-                <input type="text" id="inS39" class="rtl-input" placeholder="مثال: محمد محفوظ حرير" data-osk-label="Sanad 39" />
-              </div>
-              <div class="field">
-                <label>Nama Santri (Kotak 40)</label>
-                <input type="text" id="inS40" class="rtl-input" placeholder="Kosongkan jika posisi 39" data-osk-label="Nama Santri (40)" />
-              </div>
-              <div class="field">
-                <label>Muallim (Legalisator)</label>
-                <input type="text" id="inMuallim" class="rtl-input" placeholder="اسم المعلم الحاج" data-osk-label="Muallim" />
-              </div>
-            </details>
-
-            <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:7px;">
-              <button type="button" class="btn-forest" id="btnAddOrSave" style="flex:1;">➕ Tambahkan ke Daftar</button>
-              <button type="button" class="btn-light" id="btnCancelEdit" style="display:none;">Batal Edit</button>
-              <button type="button" class="btn-light btn-sm" id="btnClearForm">Bersihkan</button>
-            </div>
-
-            <div class="osk-wrap" id="oskWrap">
-              <div class="osk-target-bar">
-                <span>Mengetik ke: <strong class="osk-target-pill" id="oskTargetName">Sanad 39</strong></span>
-                <span style="font-size:10px;">Klik kotak input di atas untuk pindah target</span>
-              </div>
-              <div class="osk-section-label">Huruf Pegon (Standar Unicode Android)</div>
-              <div class="osk-grid wide-keys" id="oskPegon"></div>
-              <div class="osk-section-label">Harakat &amp; Pintasan Cepat</div>
-              <div class="osk-grid" id="oskHarakat"></div>
-              <div class="osk-section-label">Huruf Hijaiyah</div>
-              <div class="osk-grid" id="oskHijaiyah"></div>
-              <div class="osk-section-label">Angka Arab</div>
-              <div class="osk-grid" id="oskDigits"></div>
-              <div class="osk-actions">
-                <button type="button" class="btn-light btn-sm" id="oskBackspace">⌫ Hapus</button>
-                <button type="button" class="btn-light btn-sm" id="oskClearField">Kosongkan</button>
-                <button type="button" class="btn-light btn-sm" id="oskFlipBtn">بن / بنت</button>
-                <button type="button" class="btn-forest btn-sm" id="oskSpace">Spasi</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="tab-pane" id="tab-excel">
-            <div class="dropzone" id="dropzone">
-              <div class="big-ico">📊</div>
-              <strong>Klik atau seret file BIODATA.xlsx / .csv ke sini</strong>
-              <span>Otomatis baca kolom: Sanad 38, sanad 39, Nama Santri, muallim</span>
-              <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-            </div>
-            <div style="display:flex; align-items:center; gap:10px; margin-top:10px; font-size:12px;">
-              <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="importMode" value="replace" checked style="accent-color:var(--forest);" /> Ganti daftar saat ini</label>
-              <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="importMode" value="append" style="accent-color:var(--forest);" /> Tambahkan ke bawah</label>
-            </div>
-            <p style="font-size:11px; color:var(--muted); margin:9px 0 0;">Saat diimpor, seluruh gelar di dalam kotak Sanad otomatis dihapus dan gelar <strong>الحاج / الحاجة</strong> di legalisator otomatis diseragamkan serta langsung tersimpan ke Google Sheet.</p>
-          </div>
-
-          <div class="tab-pane" id="tab-paste">
-            <div class="field">
-              <label>Tempel dari Excel (format 4 kolom atau 1 kolom nama)</label>
-              <textarea id="pasteArea" class="rtl-input" rows="5" placeholder="Copy langsung dari Excel lalu Ctrl+V di sini..."></textarea>
-            </div>
-            <button type="button" class="btn-forest" id="btnImportPaste" style="width:100%;">📥 Masukkan Data Tempelan</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" data-view="daftar">
-        <div class="card-header">
-          <h2>📋 Daftar Siap Cetak</h2>
-          <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
-            <button type="button" class="btn-light btn-xs" id="btnNormalizeAll">✨ Rapikan Gelar</button>
-            <button type="button" class="btn-light btn-xs" id="btnCheckAll">Pilih Semua</button>
-            <button type="button" class="btn-danger btn-xs" id="btnClearAll">Hapus Semua</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="stats-row">
-            <div class="stat-box"><div class="val" id="statTotal">0</div><div class="lbl">Total Data</div></div>
-            <div class="stat-box"><div class="val" id="statSelected">0</div><div class="lbl">Dicetak</div></div>
-            <div class="stat-box"><div class="val" id="statSheets">0</div><div class="lbl">Lembar A3</div></div>
-          </div>
-          <div class="list-controls">
-            <input type="text" id="searchBox" placeholder="Cari nama santri / muallim..." />
-            <select id="filterJalur">
-              <option value="all">Semua Jalur</option>
-              <option value="yi">Yi Harir</option>
-              <option value="wo">Mbah Wo</option>
-            </select>
-          </div>
-          <div class="santri-list" id="santriList"></div>
-        </div>
-      </div>
-
-      <div class="card" data-view="setelan">
-        <div class="card-header"><h2>⚙️ Tanggal &amp; Setelan Cetak</h2></div>
-        <div class="card-body">
-          <div class="field">
-            <label>Tahun Hijriyah (Tanggal tetap 25 Jumadil Ula)</label>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <input type="text" id="inHijriYear" value="1448" placeholder="1448" style="max-width:105px; font-weight:700; text-align:center;" />
-              <div id="hijriPreview" style="flex:1; background:var(--sage-soft); border:1px solid var(--border); border-radius:9px; padding:5px 9px; direction:rtl; text-align:center; font-family:var(--arabic-font); font-size:18px; font-weight:700; color:var(--forest);">٢٥ جمادى الأولى ١٤٤٨ هـ</div>
-            </div>
-            <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:400; color:var(--muted); margin-top:5px; cursor:pointer;">
-              <input type="checkbox" id="chkShowDate" checked style="accent-color:var(--forest);" /> Cetak tanggal di bawah sertifikat
-            </label>
-          </div>
-          <label style="display:flex; align-items:center; gap:7px; font-size:12px; cursor:pointer; margin-bottom:8px;">
-            <input type="checkbox" id="chkCutLine" checked style="accent-color:var(--forest);" /> Tampilkan garis potong tengah (✂) di kertas A3
-          </label>
-          <details class="cal-details">
-            <summary>Geser halus teks nama &amp; ukuran font (kalibrasi printer)</summary>
-            <div class="cal-grid">
-              <div><label>Ukuran Font (<span id="lblFontScale">100%</span>)</label><input type="range" id="rngFontScale" min="70" max="130" value="100" /></div>
-              <div><label>Kiri/Kanan (<span id="lblCalX">0%</span>)</label><input type="range" id="rngCalX" min="-30" max="30" value="0" /></div>
-              <div><label>Atas/Bawah (<span id="lblCalY">0%</span>)</label><input type="range" id="rngCalY" min="-30" max="30" value="0" /></div>
-            </div>
-            <button type="button" class="btn-light btn-xs" id="btnResetCal" style="margin-top:7px;">Reset Kalibrasi</button>
-          </details>
-        </div>
-      </div>
+        <p class="text-muted small mt-3 mb-0">
+            Mapping otomatis: Bank Kredit = <strong>Masuk (Debet)</strong> · Bank Debet = <strong>Keluar (Kredit)</strong>
+        </p>
     </section>
 
-    <!-- RIGHT: LIVE A3 2-UP PREVIEW -->
-    <section>
-      <div class="preview-toolbar no-print">
-        <div class="print-tip">
-          <strong>Cara Simpan PDF A3:</strong> Klik <em>Cetak / Simpan PDF A3</em> → <strong>Save as PDF</strong> → Kertas <strong>A3 Portrait</strong> → Margins <strong>None</strong> → centang <strong>Background graphics</strong>.
+<section id="controlPanel" class="no-print d-none">
+  <div class="d-flex gap-2">
+    <input type="search" id="searchInput" class="form-control" placeholder="Cari transaksi" oninput="cariTertunda()">
+    <button type="button" class="btn btn-filter" data-bs-toggle="offcanvas" data-bs-target="#filterSheet">Filter <span class="badge bg-primary d-none" id="filterBadge"></span></button>
+  </div>
+  <div class="segmented" id="filterChips">
+    <button type="button" class="filter-chip active" data-filter="all" onclick="setTypeFilter('all')">Semua</button>
+    <button type="button" class="filter-chip" data-filter="in" onclick="setTypeFilter('in')">Masuk</button>
+    <button type="button" class="filter-chip" data-filter="out" onclick="setTypeFilter('out')">Keluar</button>
+    <button type="button" class="filter-chip" data-filter="admin" onclick="setTypeFilter('admin')">Biaya</button>
+  </div>
+  <div class="d-flex justify-content-between small text-muted mt-1">
+    <span id="filteredCountInfo"></span>
+    <span><button type="button" class="btn btn-link btn-sm p-0 d-none" id="btnRestoreDeleted" onclick="pulihkanSemuaBaris()">Pulihkan (<span id="deletedCount">0</span>)</button>
+    <button type="button" class="btn btn-link btn-sm p-0 ms-2 d-none" id="btnResetFilter" onclick="resetFilter()">Reset</button></span>
+  </div>
+</section>
+
+    <!-- Area Cetak / PDF & Hasil -->
+    <div id="printArea">
+        <div id="kpiOutput"></div>
+        <div id="recapOutput"></div>
+        <div id="detailOutput"></div>
+    </div>
+
+<div class="offcanvas offcanvas-bottom sheet no-print" tabindex="-1" id="filterSheet" aria-labelledby="sheetTitle">
+  <div class="offcanvas-header"><h5 class="offcanvas-title fs-6 fw-bold" id="sheetTitle">Filter dan tampilan</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button></div>
+  <div class="offcanvas-body pt-0">
+    <div class="row g-2 small">
+      <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-1"><span>Kategori yang ditampilkan</span>
+          <span><button type="button" class="btn btn-link btn-sm p-0" onclick="pilihKategori(true)">Pilih semua</button>
+          <button type="button" class="btn btn-link btn-sm p-0 ms-3" onclick="pilihKategori(false)">Kosongkan</button></span></div>
+        <div class="d-flex flex-wrap gap-2">
+<input type="checkbox" class="btn-check cat-check" id="cat0" value="Transfer" checked onchange="applyFilters()"><label class="btn btn-sm btn-outline-primary rounded-pill" for="cat0">Transfer</label>
+<input type="checkbox" class="btn-check cat-check" id="cat1" value="BRIVA / Belanja" checked onchange="applyFilters()"><label class="btn btn-sm btn-outline-primary rounded-pill" for="cat1">BRIVA / Belanja</label>
+<input type="checkbox" class="btn-check cat-check" id="cat2" value="Pulsa / Data" checked onchange="applyFilters()"><label class="btn btn-sm btn-outline-primary rounded-pill" for="cat2">Pulsa / Data</label>
+<input type="checkbox" class="btn-check cat-check" id="cat3" value="E-Wallet" checked onchange="applyFilters()"><label class="btn btn-sm btn-outline-primary rounded-pill" for="cat3">E-Wallet</label>
+<input type="checkbox" class="btn-check cat-check" id="cat4" value="Biaya & Pajak" checked onchange="applyFilters()"><label class="btn btn-sm btn-outline-primary rounded-pill" for="cat4">Biaya & Pajak</label>
+<input type="checkbox" class="btn-check cat-check" id="cat5" value="Bunga" checked onchange="applyFilters()"><label class="btn btn-sm btn-outline-primary rounded-pill" for="cat5">Bunga Bank</label>
+<input type="checkbox" class="btn-check cat-check" id="cat6" value="Lainnya" checked onchange="applyFilters()"><label class="btn btn-sm btn-outline-primary rounded-pill" for="cat6">Lainnya</label>
         </div>
-        <div style="font-size:12px; color:var(--forest); font-weight:700;" id="previewBadge">0 lembar A3</div>
       </div>
-      <div class="preview-stage" id="previewStage"></div>
-    </section>
-  </main>
-
-  <!-- Sync Modal (Google Sheets + Apps Script) -->
-  <div class="modal-backdrop" id="syncModal">
-    <div class="modal">
-      <h3>☁️ Sinkronisasi Google Sheets (Otomatis)</h3>
-      <p>URL Google Apps Script sudah tertanam otomatis, sehingga di kantor, rumah, maupun HP langsung terhubung tanpa perlu menempel URL lagi.</p>
-      <div class="field">
-        <label>URL Apps Script Web App (/exec)</label>
-        <input type="url" id="inGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-forest btn-sm" id="btnSyncPull">⬇️ Tarik dari Sheet</button>
-        <button type="button" class="btn-primary btn-sm" id="btnSyncPush">⬆️ Simpan ke Sheet</button>
-        <button type="button" class="btn-light btn-sm" id="btnSyncSaveUrl">Simpan URL</button>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-light" id="syncClose">Tutup</button>
-      </div>
+      <label class="col-12">Urutkan<select id="sortSelect" class="form-select" onchange="applyFilters()"><option value="asc">Terlama</option><option value="desc">Terbaru</option><option value="max">Terbesar</option></select></label>
+      <label class="col-6">Dari tanggal<input type="date" id="dateFrom" class="form-control" onchange="applyFilters()"></label>
+      <label class="col-6">Sampai tanggal<input type="date" id="dateTo" class="form-control" onchange="applyFilters()"></label>
+      <label class="col-12">Nominal minimal (Rp)<input type="number" inputmode="numeric" id="minAmount" class="form-control" min="0" oninput="cariTertunda()"></label>
     </div>
-  </div>
+    <label class="form-check form-switch ps-0"><span>Sembunyikan nominal ≤ Rp 5.000</span><input type="checkbox" class="form-check-input" id="hideSmallFees"  onchange="applyFilters()"></label>
 
-  <!-- Confirm Modal -->
-  <div class="modal-backdrop" id="confirmModal">
-    <div class="modal">
-      <h3 id="modalTitle">Konfirmasi</h3>
-      <p id="modalDesc">Apakah Anda yakin?</p>
-      <div class="modal-actions">
-        <button type="button" class="btn-light" id="modalCancel">Batal</button>
-        <button type="button" class="btn-danger" id="modalOk">Ya, Lanjutkan</button>
-      </div>
+    <div class="btn-group w-100 mt-3"><button type="button" class="btn btn-outline-primary active" id="viewCardBtn" onclick="setViewMode('card')">Kartu</button><button type="button" class="btn btn-outline-primary" id="viewTableBtn" onclick="setViewMode('table')">Tabel</button></div>
+    <label class="form-check form-switch ps-0"><span>Jam transaksi</span><input type="checkbox" class="form-check-input" id="colShowTime" checked onchange="applyFilters()"></label>
+<label class="form-check form-switch ps-0"><span>Kategori</span><input type="checkbox" class="form-check-input" id="colShowCategory" checked onchange="applyFilters()"></label>
+<label class="form-check form-switch ps-0"><span>Nomor urut</span><input type="checkbox" class="form-check-input" id="colShowNo"  onchange="applyFilters()"></label>
+<label class="form-check form-switch ps-0"><span>Saldo awal per baris</span><input type="checkbox" class="form-check-input" id="colShowSaldoAwal"  onchange="applyFilters()"></label>
+<label class="form-check form-switch ps-0"><span>Detail teller</span><input type="checkbox" class="form-check-input" id="colShowDesk"  onchange="applyFilters()"></label>
+<label class="form-check form-switch ps-0"><span>Tombol hapus baris</span><input type="checkbox" class="form-check-input" id="colShowDelete"  onchange="applyFilters()"></label>
+<label class="form-check form-switch ps-0"><span>Ekspor hasil filter saja</span><input type="checkbox" class="form-check-input" id="exportFilteredOnly"  onchange="applyFilters()"></label>
+
+    <p class="small text-muted mt-2">Bank Kredit = Masuk, Bank Debet = Keluar</p>
+    <button type="button" class="btn btn-primary w-100" data-bs-dismiss="offcanvas">Selesai</button>
+  </div>
+</div>
+<!-- Modal Arsip Lokal (IndexedDB) -->
+<div class="modal fade no-print" id="vaultModal" tabindex="-1" aria-labelledby="vaultModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header py-2" style="background:var(--bri-blue); color:#fff;">
+                <h5 class="modal-title fs-6 fw-bold" id="vaultModalLabel">Arsip CSV Lokal (Tersimpan di HP)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-2">
+                <p class="small text-muted px-1 mb-2">Semua file tersimpan lokal di perangkatmu (IndexedDB). Centang lebih dari 1 periode untuk menggabungkan rekap.</p>
+                <div id="vaultList" class="d-flex flex-column gap-2"></div>
+            </div>
+            <div class="modal-footer py-2 d-flex justify-content-between">
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusSemuaArsip()">Hapus Semua</button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-sm btn-primary fw-semibold" onclick="bukaArsipTerpilih()">Buka Terpilih</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
+</div>
+</main>
 
-  <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script>
+    const SHARE_DB_NAME = 'brimo-share-db';
+    const SHARE_STORE_NAME = 'files';
+    const VAULT_DB_NAME = 'brimo-vault-db';
+    const VAULT_STORE_NAME = 'statements';
+    let pendingSaveFiles = []; // { fileName, rawText, periodLabel, sortVal, rowCount, saldoAwal, saldoAkhir, id }
+    let vaultModalInstance = null;
 
-  <script src="assets/images.js"></script>
-  <script src="app.js"></script>
+    function cleanCsvFilename(name) {
+        let s = String(name || 'mutasi_brimo.csv').trim();
+        // Hilangkan ekstensi .pdf palsu di belakang .csv (bug BRImo)
+        s = s.replace(/\.csv\.pdf$/i, '.csv');
+        if (!/\.csv$/i.test(s)) s += '.csv';
+        return s;
+    }
+
+    function openVaultDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(VAULT_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(VAULT_STORE_NAME)) {
+                    db.createObjectStore(VAULT_STORE_NAME, { keyPath: 'id' });
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function getAllVaultItems() {
+        try {
+            const db = await openVaultDB();
+            const items = await new Promise((resolve, reject) => {
+                const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
+                const req = tx.objectStore(VAULT_STORE_NAME).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+            db.close();
+            return items.sort((a, b) => (a.sortVal || 0) - (b.sortVal || 0));
+        } catch (err) {
+            console.error('Vault read error:', err);
+            return [];
+        }
+    }
+
+    async function refreshVaultBadge() {
+        const items = await getAllVaultItems();
+        const count = items.length;
+        document.getElementById('vaultBadgeCount').textContent = count;
+        const mBadge = document.getElementById('vaultBadgeCountMobile');
+        if (mBadge) mBadge.textContent = count;
+        const mMenu = document.getElementById('vaultMenuCount');
+        if (mMenu) mMenu.textContent = count;
+        const emptyBtn = document.getElementById('btnEmptyVault');
+        document.getElementById('emptyVaultCount').textContent = count;
+        emptyBtn.classList.toggle('d-none', count === 0);
+    }
+
+    async function simpanFileAktifKeArsip() {
+        if (pendingSaveFiles.length === 0) return;
+        try {
+            const db = await openVaultDB();
+            await new Promise((resolve, reject) => {
+                const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
+                const store = tx.objectStore(VAULT_STORE_NAME);
+                for (const item of pendingSaveFiles) {
+                    store.put(item);
+                }
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+            db.close();
+            const savedCount = pendingSaveFiles.length;
+            pendingSaveFiles = [];
+            document.getElementById('savePromptBar').classList.add('d-none');
+            await refreshVaultBadge();
+            showStatus(`${savedCount} file CSV berhasil disimpan ke Arsip Lokal (bebas dari label .pdf BRImo).`, 'success');
+        } catch (err) {
+            console.error('Vault save error:', err);
+            showStatus('Gagal menyimpan ke Arsip Lokal.', 'danger');
+        }
+    }
+
+    function tutupPromptSimpan() {
+        pendingSaveFiles = [];
+        document.getElementById('savePromptBar').classList.add('d-none');
+    }
+
+    async function bukaArsip() {
+        const items = await getAllVaultItems();
+        const listEl = document.getElementById('vaultList');
+        if (items.length === 0) {
+            listEl.innerHTML = '<div class="text-center text-muted small py-4">Belum ada file CSV tersimpan. Bagikan atau pilih file CSV lalu klik <strong>Simpan ke Arsip</strong>.</div>';
+        } else {
+            listEl.innerHTML = items.map((item) => {
+                const dt = new Date(item.savedAt || Date.now()).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                return `
+                <div class="border rounded-3 p-2 bg-white">
+                    <div class="d-flex align-items-start gap-2">
+                        <input type="checkbox" class="form-check-input mt-1 vault-check" value="${escapeHtml(item.id)}" checked>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-bold small" style="color:var(--bri-blue);">${escapeHtml(item.periodLabel)}</div>
+                            <div class="text-muted" style="font-size:0.72rem;">${item.rowCount} transaksi · Saldo akhir <strong class="num">${formatRupiah(item.saldoAkhir)}</strong></div>
+                            <div class="text-muted text-truncate" style="font-size:0.68rem;">${escapeHtml(item.fileName)} · ${dt}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-1 mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.72rem;" onclick="bukaSatuArsip('${escapeHtml(item.id)}')">Buka</button>
+                        <button type="button" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size:0.72rem;" onclick="unduhCsvDariArsip('${escapeHtml(item.id)}')">⬇ .csv</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.72rem;" onclick="hapusSatuArsip('${escapeHtml(item.id)}')">Hapus</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        if (!vaultModalInstance) {
+            vaultModalInstance = new bootstrap.Modal(document.getElementById('vaultModal'));
+        }
+        vaultModalInstance.show();
+    }
+
+    async function bukaSatuArsip(id) {
+        const items = await getAllVaultItems();
+        const found = items.find((i) => i.id === id);
+        if (!found) return;
+        if (vaultModalInstance) vaultModalInstance.hide();
+        const file = new File([found.rawText], cleanCsvFilename(found.fileName), { type: 'text/csv' });
+        await eksekusiData([file], false);
+    }
+
+    async function bukaArsipTerpilih() {
+        const checkedIds = Array.from(document.querySelectorAll('.vault-check:checked')).map((c) => c.value);
+        if (checkedIds.length === 0) return alert('Centang minimal 1 file arsip!');
+        const items = await getAllVaultItems();
+        const selected = items.filter((i) => checkedIds.includes(i.id));
+        if (selected.length === 0) return;
+        if (vaultModalInstance) vaultModalInstance.hide();
+        const files = selected.map((i) => new File([i.rawText], cleanCsvFilename(i.fileName), { type: 'text/csv' }));
+        await eksekusiData(files, false);
+        showStatus(`Membuka ${files.length} periode gabungan dari Arsip Lokal.`, 'info');
+    }
+
+    async function unduhCsvDariArsip(id) {
+        const items = await getAllVaultItems();
+        const found = items.find((i) => i.id === id);
+        if (!found) return;
+        const blob = new Blob([found.rawText], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = cleanCsvFilename(found.fileName);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function hapusSatuArsip(id) {
+        if (!confirm('Hapus file ini dari Arsip Lokal?')) return;
+        const db = await openVaultDB();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
+            tx.objectStore(VAULT_STORE_NAME).delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        await refreshVaultBadge();
+        await bukaArsip();
+    }
+
+    async function hapusSemuaArsip() {
+        if (!confirm('Hapus semua file dari Arsip Lokal?')) return;
+        const db = await openVaultDB();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
+            tx.objectStore(VAULT_STORE_NAME).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        await refreshVaultBadge();
+        await bukaArsip();
+    }
+
+    // === REGISTRASI SERVICE WORKER, SHARE TARGET & FILE HANDLING API (PWA) ===
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+    }
+
+    function showStatus(message, type = 'info') {
+        const box = document.getElementById('statusInfo');
+        box.className = `alert alert-${type} py-2 px-3 small rounded-3 no-print mb-3`;
+        box.textContent = message;
+    }
+
+    function openShareDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(SHARE_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(SHARE_STORE_NAME)) {
+                    db.createObjectStore(SHARE_STORE_NAME, { autoIncrement: true });
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function loadSharedFilesFromIDB() {
+        try {
+            const db = await openShareDB();
+            const entries = await new Promise((resolve, reject) => {
+                const tx = db.transaction(SHARE_STORE_NAME, 'readonly');
+                const store = tx.objectStore(SHARE_STORE_NAME);
+                const getAll = store.getAll();
+                getAll.onsuccess = () => resolve(getAll.result || []);
+                getAll.onerror = () => reject(getAll.error);
+            });
+
+            if (entries.length > 0) {
+                const txClear = db.transaction(SHARE_STORE_NAME, 'readwrite');
+                txClear.objectStore(SHARE_STORE_NAME).clear();
+            }
+            db.close();
+
+            const files = entries.map((entry) => new File(
+                [entry.buffer],
+                entry.name || 'mutasi_brimo.csv',
+                { type: entry.type || 'text/csv', lastModified: entry.lastModified || Date.now() }
+            ));
+
+            if (files.length > 0) {
+                showStatus(`Berhasil menerima ${files.length} file CSV dari menu Bagikan Android.`, 'success');
+                await eksekusiData(files);
+            } else {
+                showStatus('Tidak ada file CSV yang diterima dari menu Bagikan.', 'warning');
+            }
+        } catch (err) {
+            console.error('Gagal membaca file dari IndexedDB:', err);
+            showStatus('Gagal membaca file CSV yang dibagikan. Silakan coba pilih manual.', 'danger');
+        }
+    }
+
+    // Handler auto-load saat memilih file manual
+    document.getElementById('csvFiles').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length > 0) {
+            eksekusiData(files);
+        }
+        e.target.value = '';
+    });
+
+    // Handler untuk "Bagikan ke BRImo Reader" (Android Web Share Target)
+    window.addEventListener('DOMContentLoaded', () => {
+        refreshVaultBadge();
+        // Default: kartu di HP, tabel di desktop
+        if (window.innerWidth >= 992) {
+            setViewMode('table', false);
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('shared') === '1') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+            loadSharedFilesFromIDB();
+        } else if (params.get('share_error') === '1') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+            showStatus('Gagal memproses file yang dibagikan. Pastikan file berformat CSV.', 'danger');
+        }
+    });
+
+    // Handler untuk "Buka dengan..." di Desktop Chrome / Edge
+    if ('launchQueue' in window) {
+        window.launchQueue.setConsumer(async (launchParams) => {
+            if (launchParams.files && launchParams.files.length > 0) {
+                const files = [];
+                for (const handle of launchParams.files) {
+                    const file = await handle.getFile();
+                    files.push(file);
+                }
+                showStatus(`Membuka ${files.length} file CSV secara langsung.`, 'success');
+                eksekusiData(files);
+            }
+        });
+    }
+
+    // === VARIABEL GLOBAL ===
+    let consolidatedData = [];
+    let recapDataArray = [];
+    let allFilesData = [];
+    let backupFilesData = [];
+    let deletedCount = 0;
+
+    let currentViewMode = 'card'; // 'card' | 'table'
+    let currentTypeFilter = 'all'; // 'all' | 'in' | 'out' | 'admin'
+
+    const monthMap = {
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "mei": 5,
+        "jun": 6, "jul": 7, "aug": 8, "agu": 8, "sep": 9,
+        "oct": 10, "okt": 10, "nov": 11, "dec": 12, "des": 12
+    };
+    const monthNamesId = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function parseNominal(val) {
+        if (typeof val === 'number') return isNaN(val) ? 0 : val;
+        if (val === null || val === undefined) return 0;
+        let s = String(val).trim();
+        if (!s || s === '-') return 0;
+        s = s.replace(/[^\d.,-]/g, '');
+        if (!s) return 0;
+
+        const hasComma = s.includes(',');
+        const hasDot = s.includes('.');
+        if (hasComma && hasDot) {
+            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                s = s.replace(/\./g, '').replace(',', '.');
+            } else {
+                s = s.replace(/,/g, '');
+            }
+        } else if (hasComma && !hasDot) {
+            const parts = s.split(',');
+            if (parts.length === 2 && parts[1].length <= 2) {
+                s = s.replace(',', '.');
+            } else {
+                s = s.replace(/,/g, '');
+            }
+        } else if (hasDot && !hasComma) {
+            const parts = s.split('.');
+            if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+                s = s.replace(/\./g, '');
+            }
+        }
+
+        const num = parseFloat(s);
+        return isNaN(num) ? 0 : num;
+    }
+
+    function formatRupiah(num) {
+        const val = parseNominal(num);
+        return 'Rp ' + new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Math.round(val));
+    }
+
+    function formatAccounting(number, extraClass = "") {
+        const val = parseNominal(number);
+        if (isNaN(val) || val === 0) {
+            return `<div class="text-end"><span class="acc-column text-muted">-</span></div>`;
+        }
+        const formatted = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 }).format(val);
+        return `<div class="text-end"><span class="acc-column ${extraClass}">${formatted}</span></div>`;
+    }
+
+    function formatTanggalRingkas(tglStr, showTime = true) {
+        if (!tglStr) return '-';
+        const clean = String(tglStr).trim();
+        const m = clean.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?/);
+        if (m) {
+            const day = m[3];
+            const mon = monthNamesId[parseInt(m[2], 10) - 1] || m[2];
+            const year = m[1];
+            const time = m[4];
+            return showTime && time ? `${day} ${mon} ${year} • ${time}` : `${day} ${mon} ${year}`;
+        }
+        return clean;
+    }
+
+    function parseDateFromFilename(fileName) {
+        const match = fileName.match(/([a-zA-Z]+)(20\d{2})/);
+        if (match) {
+            const monthStr = match[1].substring(0, 3).toLowerCase();
+            const year = parseInt(match[2], 10);
+            return { sortVal: (year * 100) + (monthMap[monthStr] || 0), label: match[0] };
+        }
+        return { sortVal: 0, label: fileName.replace(/\.csv$/i, '') };
+    }
+
+    function inferPeriodLabel(info, rows) {
+        if (info.sortVal > 0) return info;
+        if (rows.length > 0 && rows[0].TGL_TRAN) {
+            const m = String(rows[0].TGL_TRAN).match(/^(\d{4})-(\d{2})/);
+            if (m) {
+                const year = parseInt(m[1], 10);
+                const monIdx = parseInt(m[2], 10);
+                return { sortVal: (year * 100) + monIdx, label: `${monthNamesId[monIdx - 1] || m[2]} ${year}` };
+            }
+        }
+        return info;
+    }
+
+    const cacheKategori = new WeakMap();
+    function detectCategory(row) {
+        if (!cacheKategori.has(row)) cacheKategori.set(row, hitungKategori(row));
+        return cacheKategori.get(row);
+    }
+
+    function hitungKategori(row) {
+        const text = `${row.REMARK_CUSTOM || ''} ${row.DESK_TRAN || ''}`.toUpperCase();
+        if (/\b(ADMIN FEE|MONTHLY FEE|BIAYA|PAJAK|TAX)\b|\bADMIN\b/.test(text) && !/TRANSFER\s+BI-?FAST/.test(text)) {
+            return 'Biaya & Pajak';
+        }
+        if (/\b(INTEREST|BUNGA)\b/.test(text)) {
+            return 'Bunga';
+        }
+        if (/BRIVA|SHOPEE|TOKOPEDIA|BUKALAPAK|LAZADA|BLIBLI|DOKU|NUSA SATU/.test(text)) {
+            return 'BRIVA / Belanja';
+        }
+        if (/DATA\s+TRI|ISATDT|\bISAT\b|TELKOMSEL|TSEL|\bXL\b|AXIS|SMARTFREN|PULSA|PAKET\s+DATA/.test(text)) {
+            return 'Pulsa / Data';
+        }
+        if (/GOPAY|OVO|DANA|SHOPEEPAY|LINKAJA|E-?WALLET/.test(text)) {
+            return 'E-Wallet';
+        }
+        if (/TRANSFER|BI-?FAST|TRFLA|\bFROM\b.*ATM/.test(text)) {
+            return 'Transfer';
+        }
+        return 'Lainnya';
+    }
+
+    function isAdminRow(row) {
+        return detectCategory(row) === 'Biaya & Pajak';
+    }
+
+    function getUiOptions() {
+        return {
+            search: (document.getElementById('searchInput').value || '').trim().toLowerCase(),
+            excluded: [...document.querySelectorAll('.cat-check:not(:checked)')].map((c) => c.value),
+            dateFrom: document.getElementById('dateFrom').value || '',
+            dateTo: document.getElementById('dateTo').value || '',
+            minAmount: parseFloat(document.getElementById('minAmount').value) || 0,
+            hideSmallFees: document.getElementById('hideSmallFees').checked,
+            sort: document.getElementById('sortSelect').value || 'asc',
+            showNo: document.getElementById('colShowNo').checked,
+            showSaldoAwal: document.getElementById('colShowSaldoAwal').checked,
+            showTime: document.getElementById('colShowTime').checked,
+            showDelete: document.getElementById('colShowDelete').checked,
+            showCategory: document.getElementById('colShowCategory').checked,
+            showDesk: document.getElementById('colShowDesk').checked,
+            exportFilteredOnly: document.getElementById('exportFilteredOnly').checked
+        };
+    }
+
+    function setViewMode(mode, rerender = true) {
+        currentViewMode = mode;
+        document.getElementById('viewCardBtn').classList.toggle('active', mode === 'card');
+        document.getElementById('viewTableBtn').classList.toggle('active', mode === 'table');
+        if (rerender && allFilesData.length > 0) {
+            updateView();
+        }
+    }
+
+    function setTypeFilter(type) {
+        currentTypeFilter = type;
+        document.querySelectorAll('#filterChips .filter-chip').forEach((chip) => {
+            chip.classList.toggle('active', chip.dataset.filter === type);
+        });
+        applyFilters();
+    }
+
+    function pilihKategori(aktif) {
+        document.querySelectorAll('.cat-check').forEach((c) => c.checked = aktif);
+        applyFilters();
+    }
+
+    function resetFilter() {
+        document.getElementById('searchInput').value = '';
+        document.querySelectorAll('.cat-check').forEach((c) => c.checked = true);
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
+        document.getElementById('minAmount').value = '';
+        document.getElementById('hideSmallFees').checked = false;
+        document.getElementById('sortSelect').value = 'asc';
+        setTypeFilter('all');
+    }
+
+    let timerCari;
+    function cariTertunda() {
+        clearTimeout(timerCari);
+        timerCari = setTimeout(updateView, 250);
+    }
+
+    function applyFilters() {
+        updateView();
+    }
+
+    async function eksekusiData(files, offerSave = true) {
+        document.getElementById('emptyState').classList.add('d-none');
+        document.getElementById('controlPanel').classList.remove('d-none');
+        document.getElementById('kpiOutput').innerHTML = "";
+        document.getElementById('recapOutput').innerHTML = "";
+        document.getElementById('detailOutput').innerHTML = "<div class='panel-card text-center text-muted py-4'>Memproses file CSV...</div>";
+
+        allFilesData = [];
+        deletedCount = 0;
+        let missingHeaderFiles = [];
+        let newPending = [];
+
+        for (let file of files) {
+            const headText = await file.slice(0, 5).text();
+            if (headText === '%PDF-') {
+                missingHeaderFiles.push(`${file.name} (ini file PDF asli, bukan CSV)`);
+                continue;
+            }
+            const cleanedName = cleanCsvFilename(file.name);
+            const rawInfo = parseDateFromFilename(cleanedName);
+            const rawText = await file.text();
+            const result = await readCsvAsync(file);
+            if (result.headers && result.headers.length > 0 && !result.headers.includes('TGL_TRAN')) {
+                missingHeaderFiles.push(`${cleanedName} (kolom ditemukan: ${result.headers.join(', ')})`);
+            }
+            const info = inferPeriodLabel(rawInfo, result.data);
+            allFilesData.push({ info, data: result.data });
+
+            if (offerSave && result.data.length > 0) {
+                const norekSuffix = String(result.data[0].NOREK || '').slice(-4) || 'rek';
+                const vaultId = `${info.sortVal || cleanedName}_${norekSuffix}`;
+                const sAwal = parseNominal(result.data[0].SALDO_AWAL_MUTASI);
+                const sAkhir = parseNominal(result.data[result.data.length - 1].SALDO_AKHIR_MUTASI);
+                newPending.push({
+                    id: vaultId,
+                    fileName: cleanedName,
+                    periodLabel: info.label,
+                    sortVal: info.sortVal || 0,
+                    rowCount: result.data.length,
+                    saldoAwal: sAwal,
+                    saldoAkhir: sAkhir,
+                    rawText,
+                    savedAt: Date.now()
+                });
+            }
+        }
+
+        if (missingHeaderFiles.length > 0) {
+            showStatus(`Perhatian: ${missingHeaderFiles.join(' | ')}`, 'warning');
+        }
+
+        allFilesData.sort((a, b) => a.info.sortVal - b.info.sortVal);
+        backupFilesData = JSON.parse(JSON.stringify(allFilesData));
+
+        const totalRows = allFilesData.reduce((acc, f) => acc + f.data.length, 0);
+        document.getElementById('topSubtitle').textContent = `${allFilesData.length} periode · ${totalRows} transaksi`;
+
+        updateView();
+
+        const hasRows = totalRows > 0;
+        document.getElementById('btnExcel').disabled = !hasRows;
+        document.getElementById('btnPdf').disabled = !hasRows;
+        const btnExpMob = document.getElementById('btnExportMobile');
+        if (btnExpMob) btnExpMob.disabled = !hasRows;
+
+        pendingSaveFiles = newPending;
+        const promptBar = document.getElementById('savePromptBar');
+        if (offerSave && pendingSaveFiles.length > 0) {
+            const labels = pendingSaveFiles.map((p) => `${p.periodLabel} (${p.rowCount} tx)`).join(', ');
+            document.getElementById('savePromptText').innerHTML = `Simpan ke Arsip Lokal agar bisa digabung bulan lain? <strong>${escapeHtml(labels)}</strong>`;
+            promptBar.classList.remove('d-none');
+        } else {
+            promptBar.classList.add('d-none');
+        }
+    }
+
+    function filterAndSortRows(rows, opts) {
+        let indexed = rows.map((row, origIndex) => ({ row, origIndex }));
+
+        indexed = indexed.filter(({ row }) => {
+            const nIn = parseNominal(row.MUTASI_KREDIT);
+            const nOut = parseNominal(row.MUTASI_DEBET);
+
+            const amt = Math.max(nIn, nOut);
+            const cat = detectCategory(row);
+            const rowDate = String(row.TGL_TRAN || '').slice(0, 10);
+
+            if (currentTypeFilter === 'in' && nIn <= 0) return false;
+            if (currentTypeFilter === 'out' && nOut <= 0) return false;
+            if (currentTypeFilter === 'admin' && cat !== 'Biaya & Pajak') return false;
+
+            if (opts.excluded.includes(cat)) return false;
+            if (opts.dateFrom && rowDate && rowDate < opts.dateFrom) return false;
+            if (opts.dateTo && rowDate && rowDate > opts.dateTo) return false;
+            if (opts.minAmount > 0 && amt < opts.minAmount) return false;
+            if (opts.hideSmallFees && amt <= 5000) return false;
+
+            if (opts.search) {
+                const hay = `${row.TGL_TRAN || ''} ${row.REMARK_CUSTOM || ''} ${row.DESK_TRAN || ''} ${cat} ${nIn} ${nOut} ${row.SALDO_AKHIR_MUTASI || ''}`.toLowerCase();
+                if (!hay.includes(opts.search)) return false;
+            }
+            return true;
+        });
+
+        if (opts.sort === 'desc') {
+            indexed.sort((a, b) => (new Date(b.row.TGL_TRAN || 0).getTime() || 0) - (new Date(a.row.TGL_TRAN || 0).getTime() || 0));
+        } else if (opts.sort === 'max') {
+            indexed.sort((a, b) => {
+                const maxA = Math.max(parseNominal(a.row.MUTASI_KREDIT), parseNominal(a.row.MUTASI_DEBET));
+                const maxB = Math.max(parseNominal(b.row.MUTASI_KREDIT), parseNominal(b.row.MUTASI_DEBET));
+                return maxB - maxA;
+            });
+        } else {
+            indexed.sort((a, b) => (new Date(a.row.TGL_TRAN || 0).getTime() || 0) - (new Date(b.row.TGL_TRAN || 0).getTime() || 0));
+        }
+
+        return indexed;
+    }
+
+    function updateView() {
+        const opts = getUiOptions();
+        consolidatedData = [];
+        recapDataArray = [];
+        document.getElementById('kpiOutput').innerHTML = "";
+        document.getElementById('detailOutput').innerHTML = "";
+        document.getElementById('recapOutput').innerHTML = "";
+
+        let totalAll = 0;
+        let totalShown = 0;
+
+        allFilesData.forEach((obj, fileIndex) => {
+            totalAll += obj.data.length;
+            const visible = filterAndSortRows(obj.data, opts);
+            totalShown += visible.length;
+
+            // Rekap periode selalu dari seluruh baris periode aktif (atau hasil filter jika dicentang)
+            calculateRecap(obj.info.label, obj.data);
+            renderTable(obj.info.label, visible, fileIndex, opts);
+        });
+
+        renderKpiSummary();
+        renderRecapTable();
+
+        // Update indikator filter & tombol reset/restore
+        const infoEl = document.getElementById('filteredCountInfo');
+        const hasFilter = opts.search !== '' || currentTypeFilter !== 'all' || opts.excluded.length > 0 || opts.dateFrom !== '' || opts.dateTo !== '' || opts.minAmount > 0 || opts.hideSmallFees || opts.sort !== 'asc';
+        infoEl.textContent = totalAll > 0 ? `Menampilkan ${totalShown} dari ${totalAll} baris` : '';
+        const jumlah = [opts.excluded.length > 0, opts.sort !== 'asc', opts.dateFrom || opts.dateTo, opts.minAmount > 0, opts.hideSmallFees].filter(Boolean).length;
+        const badge = document.getElementById('filterBadge');
+        badge.textContent = jumlah;
+        badge.classList.toggle('d-none', !jumlah);
+        document.getElementById('btnResetFilter').classList.toggle('d-none', !hasFilter);
+
+        const restoreBtn = document.getElementById('btnRestoreDeleted');
+        document.getElementById('deletedCount').textContent = deletedCount;
+        restoreBtn.classList.toggle('d-none', deletedCount === 0);
+
+        if (totalAll > 0 && totalShown === 0) {
+            document.getElementById('detailOutput').innerHTML = `
+                <div class="panel-card text-center py-4 text-muted">
+                    <div class="mb-2">Tidak ada transaksi yang cocok dengan filter saat ini.</div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="resetFilter()">Reset Filter</button>
+                </div>`;
+        }
+    }
+
+    function hapusBaris(fileIndex, rowIndex) {
+        allFilesData[fileIndex].data.splice(rowIndex, 1);
+        deletedCount++;
+        updateView();
+    }
+
+    function pulihkanSemuaBaris() {
+        allFilesData = JSON.parse(JSON.stringify(backupFilesData));
+        deletedCount = 0;
+        updateView();
+        showStatus('Semua baris yang dihapus telah dipulihkan.', 'info');
+    }
+
+    function readCsvAsync(file) {
+        return new Promise((resolve) => {
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                delimitersToGuess: [',', ';', '\t', '|'],
+                transformHeader: (h) => h.replace(/^\uFEFF/, '').trim(),
+                complete: (res) => {
+                    const headers = res.meta && res.meta.fields ? res.meta.fields : [];
+                    const validRows = (res.data || []).filter((row) => Object.values(row).some((v) => String(v || '').trim() !== ''));
+                    const sorted = validRows.sort((a, b) => {
+                        const tA = new Date(a.TGL_TRAN || 0).getTime();
+                        const tB = new Date(b.TGL_TRAN || 0).getTime();
+                        if (isNaN(tA) || isNaN(tB)) return 0;
+                        return tA - tB;
+                    });
+                    resolve({ headers, data: sorted });
+                },
+                error: () => resolve({ headers: [], data: [] })
+            });
+        });
+    }
+
+    function calculateRecap(label, data) {
+        if (data.length === 0) return;
+
+        let totalDebet = 0;
+        let totalKredit = 0;
+
+        data.forEach(row => {
+            totalDebet += parseNominal(row.MUTASI_KREDIT);
+            totalKredit += parseNominal(row.MUTASI_DEBET);
+        });
+
+        recapDataArray.push({
+            periode: label,
+            jumlahTx: data.length,
+            saldoAwal: parseNominal(data[0].SALDO_AWAL_MUTASI),
+            debet: totalDebet,
+            kredit: totalKredit,
+            saldoAkhir: parseNominal(data[data.length - 1].SALDO_AKHIR_MUTASI)
+        });
+    }
+
+    function renderKpiSummary() {
+        if (recapDataArray.length === 0) return;
+        const first = recapDataArray[0], last = recapDataArray[recapDataArray.length - 1];
+        const masuk = recapDataArray.reduce((a, b) => a + b.debet, 0);
+        const keluar = recapDataArray.reduce((a, b) => a + b.kredit, 0);
+        const net = masuk - keluar;
+        const periode = first === last ? first.periode : `${first.periode} – ${last.periode}`;
+        document.getElementById('kpiOutput').innerHTML = `
+            <div class="summary num">
+                <small>Saldo akhir, ${escapeHtml(periode)}</small>
+                <div class="big">${formatRupiah(last.saldoAkhir)}</div>
+                <small>Selisih ${net >= 0 ? '+' : '-'}${formatRupiah(Math.abs(net))}</small>
+                <div class="summary-row">
+                    <div><small>Saldo awal</small>${formatRupiah(first.saldoAwal)}</div>
+                    <div class="text-debet"><small>Masuk</small>${formatRupiah(masuk)}</div>
+                    <div class="text-kredit"><small>Keluar</small>${formatRupiah(keluar)}</div>
+                </div>
+            </div>`;
+    }
+
+    function renderRecapTable() {
+        if (recapDataArray.length === 0) return;
+        const container = document.getElementById('recapOutput');
+
+        // Jika hanya 1 periode di mode kartu HP, KPI sudah sangat cukup -> tampilkan tabel hanya jika >1 periode atau mode Tabel
+        if (recapDataArray.length === 1 && currentViewMode === 'card') {
+            return;
+        }
+
+        if (currentViewMode === 'card') {
+            let cards = '';
+            recapDataArray.forEach((item) => {
+                cards += `
+                    <div class="recap-mini-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong style="color:var(--bri-blue);">${escapeHtml(item.periode)}</strong>
+                            <span class="badge bg-light text-dark border">${item.jumlahTx} tx</span>
+                        </div>
+                        <div class="recap-mini-stats num">
+                            <div><span class="text-muted">Awal:</span> ${formatRupiah(item.saldoAwal)}</div>
+                            <div class="text-end"><span class="text-muted">Akhir:</span> <strong>${formatRupiah(item.saldoAkhir)}</strong></div>
+                            <div class="text-debet"><strong>+${formatRupiah(item.debet)}</strong></div>
+                            <div class="text-end text-kredit"><strong>-${formatRupiah(item.kredit)}</strong></div>
+                        </div>
+                    </div>`;
+            });
+            container.innerHTML = `
+                <details class="recap-section" ${currentViewMode === "table" ? "open" : ""}>
+                    <summary class="file-title">Rekapitulasi Per Periode</summary>
+                    <div class="recap-mobile-grid">${cards}</div>
+                </details>`;
+            return;
+        }
+
+        let rowsHtml = "";
+        recapDataArray.forEach((item, idx) => {
+            rowsHtml += `
+                <tr>
+                    <td class="text-center">${idx + 1}</td>
+                    <td class="fw-bold text-center">${escapeHtml(item.periode)}</td>
+                    <td class="text-center">${item.jumlahTx}</td>
+                    <td>${formatAccounting(item.saldoAwal)}</td>
+                    <td>${formatAccounting(item.debet, "text-debet")}</td>
+                    <td>${formatAccounting(item.kredit, "text-kredit")}</td>
+                    <td>${formatAccounting(item.saldoAkhir, "fw-bold")}</td>
+                </tr>`;
+        });
+
+        container.innerHTML = `
+            <details class="recap-section" ${currentViewMode === "table" ? "open" : ""}>
+                <summary class="file-title">Rekapitulasi Mutasi</summary>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-recap acc-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Periode</th>
+                                <th>Tx</th>
+                                <th>Saldo Awal</th>
+                                <th>Total Masuk (+)</th>
+                                <th>Total Keluar (-)</th>
+                                <th>Saldo Akhir</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            </details>`;
+    }
+
+    function renderTable(label, visibleItems, fileIndex, opts) {
+        if (visibleItems.length === 0) return;
+
+        const container = document.getElementById('detailOutput');
+        const section = document.createElement('div');
+        section.className = "file-section";
+
+        let periodIn = 0;
+        let periodOut = 0;
+
+        visibleItems.forEach(({ row }) => {
+            const nSaldoAwal = parseNominal(row.SALDO_AWAL_MUTASI);
+            const nDebet = parseNominal(row.MUTASI_KREDIT);
+            const nKredit = parseNominal(row.MUTASI_DEBET);
+            const nSaldoAkhir = parseNominal(row.SALDO_AKHIR_MUTASI);
+            const keterangan = row.REMARK_CUSTOM || "";
+
+            periodIn += nDebet;
+            periodOut += nKredit;
+
+            consolidatedData.push({
+                "Periode": label,
+                "Tanggal": row.TGL_TRAN || "",
+                "Kategori": detectCategory(row),
+                "Saldo Awal": nSaldoAwal,
+                "Debit (Masuk)": nDebet,
+                "Kredit (Keluar)": nKredit,
+                "Saldo Akhir": nSaldoAkhir,
+                "Keterangan": keterangan
+            });
+        });
+
+        const headerHtml = `
+            <div class="file-title">
+                <span>Rincian: ${escapeHtml(label)}</span>
+                <span class="small fw-normal text-muted num">
+                    ${visibleItems.length} tx ·
+                    <span class="text-debet">+${formatRupiah(periodIn)}</span> ·
+                    <span class="text-kredit">-${formatRupiah(periodOut)}</span>
+                </span>
+            </div>`;
+
+        if (currentViewMode === 'card') {
+            let cardsHtml = '', hari = '';
+            const perHari = opts.sort !== 'max';
+            visibleItems.forEach(({ row, origIndex }, idx) => {
+                const masuk = parseNominal(row.MUTASI_KREDIT), keluar = parseNominal(row.MUTASI_DEBET);
+                const isIn = masuk > 0 && keluar === 0;
+                const tgl = formatTanggalRingkas(row.TGL_TRAN, false);
+                if (perHari && tgl !== hari) {
+                    hari = tgl;
+                    cardsHtml += `<div class="tx-day">${escapeHtml(tgl)}</div>`;
+                }
+                const meta = [
+                    opts.showNo ? `#${idx + 1}` : '',
+                    perHari ? '' : tgl,
+                    opts.showTime ? (String(row.TGL_TRAN || '').match(/\d{2}:\d{2}/) || [''])[0] : '',
+                    opts.showCategory ? detectCategory(row) : ''
+                ].filter(Boolean).join(' · ');
+                cardsHtml += `
+                    <div class="tx-card">
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="tx-desc" onclick="this.classList.toggle('open')">${escapeHtml(row.REMARK_CUSTOM || '-')}</div>
+                            <div class="tx-meta">${escapeHtml(meta)}</div>
+                            ${opts.showDesk && row.DESK_TRAN ? `<div class="tx-meta text-break">${escapeHtml(row.DESK_TRAN)}</div>` : ''}
+                            ${opts.showSaldoAwal ? `<div class="tx-meta">Saldo awal ${formatRupiah(row.SALDO_AWAL_MUTASI)}</div>` : ''}
+                        </div>
+                        <div class="tx-side num">
+                            <div class="tx-amount ${isIn ? 'text-debet' : 'text-kredit'}">${isIn ? '+' + formatRupiah(masuk) : (keluar > 0 ? '-' + formatRupiah(keluar) : 'Rp 0')}</div>
+                            <div class="tx-bal">${formatRupiah(row.SALDO_AKHIR_MUTASI)}</div>
+                            ${opts.showDelete ? `<button type="button" class="btn-del-row mt-1 no-print" onclick="hapusBaris(${fileIndex}, ${origIndex})">Hapus</button>` : ''}
+                        </div>
+                    </div>`;
+            });
+
+            section.innerHTML = `${headerHtml}<div>${cardsHtml}</div>`;
+            container.appendChild(section);
+            return;
+        }
+
+        // Mode Tabel Akuntansi
+        let rowsHtml = "";
+        visibleItems.forEach(({ row, origIndex }, idx) => {
+            const nSaldoAwal = parseNominal(row.SALDO_AWAL_MUTASI);
+            const nDebet = parseNominal(row.MUTASI_KREDIT);
+            const nKredit = parseNominal(row.MUTASI_DEBET);
+            const nSaldoAkhir = parseNominal(row.SALDO_AKHIR_MUTASI);
+
+            rowsHtml += `
+                <tr>
+                    ${opts.showNo ? `<td class="text-center text-muted">${idx + 1}</td>` : ''}
+                    <td class="text-nowrap small">${escapeHtml(formatTanggalRingkas(row.TGL_TRAN, opts.showTime))}</td>
+                    ${opts.showSaldoAwal ? `<td>${formatAccounting(nSaldoAwal)}</td>` : ''}
+                    <td>${formatAccounting(nDebet, "text-debet")}</td>
+                    <td>${formatAccounting(nKredit, "text-kredit")}</td>
+                    <td>${formatAccounting(nSaldoAkhir, "fw-bold")}</td>
+                    <td style="min-width:220px;">
+                        <small>${escapeHtml(row.REMARK_CUSTOM || '-')}</small>
+                        ${opts.showCategory ? `<div><span class="badge bg-light text-secondary border mt-1" style="font-size:0.65rem;">${escapeHtml(detectCategory(row))}</span></div>` : ''}
+                        ${opts.showDesk && row.DESK_TRAN ? `<div class="text-muted mt-1" style="font-size:0.68rem; word-break:break-all;">${escapeHtml(row.DESK_TRAN)}</div>` : ''}
+                    </td>
+                    ${opts.showDelete ? `<td class="text-center no-print"><button type="button" class="btn-del-row" onclick="hapusBaris(${fileIndex}, ${origIndex})">✕</button></td>` : ''}
+                </tr>`;
+        });
+
+        section.innerHTML = `
+            ${headerHtml}
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm table-hover acc-table">
+                    <thead>
+                        <tr>
+                            ${opts.showNo ? '<th>No</th>' : ''}
+                            <th>Tanggal</th>
+                            ${opts.showSaldoAwal ? '<th>Saldo Awal</th>' : ''}
+                            <th>Masuk (+)</th>
+                            <th>Keluar (-)</th>
+                            <th>Saldo Akhir</th>
+                            <th>Keterangan</th>
+                            ${opts.showDelete ? '<th class="no-print">Aksi</th>' : ''}
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </div>`;
+        container.appendChild(section);
+    }
+
+    function getExportRows() {
+        const opts = getUiOptions();
+        if (opts.exportFilteredOnly) {
+            return consolidatedData;
+        }
+        const rows = [];
+        allFilesData.forEach((obj) => {
+            obj.data.forEach((row) => {
+                rows.push({
+                    "Periode": obj.info.label,
+                    "Tanggal": row.TGL_TRAN || "",
+                    "Kategori": detectCategory(row),
+                    "Saldo Awal": parseNominal(row.SALDO_AWAL_MUTASI),
+                    "Debit (Masuk)": parseNominal(row.MUTASI_KREDIT),
+                    "Kredit (Keluar)": parseNominal(row.MUTASI_DEBET),
+                    "Saldo Akhir": parseNominal(row.SALDO_AKHIR_MUTASI),
+                    "Keterangan": row.REMARK_CUSTOM || ""
+                });
+            });
+        });
+        return rows;
+    }
+
+    function eksporKeExcel() {
+        const wb = XLSX.utils.book_new();
+        const recapExport = recapDataArray.map((r) => ({
+            "Periode": r.periode,
+            "Jumlah Tx": r.jumlahTx,
+            "Saldo Awal": r.saldoAwal,
+            "Total Masuk (+)": r.debet,
+            "Total Keluar (-)": r.kredit,
+            "Saldo Akhir": r.saldoAkhir
+        }));
+        const wsRecap = XLSX.utils.json_to_sheet(recapExport);
+        XLSX.utils.book_append_sheet(wb, wsRecap, "Rekapitulasi");
+        const wsDetail = XLSX.utils.json_to_sheet(getExportRows());
+        XLSX.utils.book_append_sheet(wb, wsDetail, "Rincian Mutasi");
+        XLSX.writeFile(wb, "E-Statement_BRImo_Full_Report.xlsx");
+    }
+
+    function eksporKePdf() {
+        const element = document.getElementById('printArea');
+        const opt = {
+            margin: 8,
+            filename: 'Laporan_BRImo_Lengkap.pdf',
+            html2canvas: { scale: 2, ignoreElements: (el) => el.classList.contains('no-print') },
+            jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
+        };
+        const tertutup = [...element.querySelectorAll('details:not([open])')];
+        tertutup.forEach((d) => d.open = true);
+        element.classList.add('pdf-mode');
+        html2pdf().set(opt).from(element).save().finally(() => {
+            element.classList.remove('pdf-mode');
+            tertutup.forEach((d) => d.open = false);
+        });
+    }
+</script>
+
 </body>
 </html>

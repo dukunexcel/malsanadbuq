@@ -1,0 +1,62 @@
+{
+  "name": "BRImo Statement Reader",
+  "short_name": "BRImo Reader",
+  "description": "Pembaca dan rekapitulasi file CSV E-Statement BRImo",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#00529C",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "text/csv": [".csv"],
+        "text/comma-separated-values": [".csv"],
+        "application/csv": [".csv"],
+        "application/vnd.ms-excel": [".csv"],
+        "text/plain": [".csv"],
+        "application/pdf": [".csv"]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "csvFiles",
+          "accept": [
+            ".csv",
+            "text/csv",
+            "text/comma-separated-values",
+            "application/csv",
+            "application/vnd.ms-excel",
+            "text/plain",
+            "application/octet-stream",
+            "application/pdf"
+          ]
+        }
+      ]
+    }
+  }
+}
