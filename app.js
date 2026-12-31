@@ -311,24 +311,24 @@ function fixPegon(t) {
       const isA4 = state.paperMode === "a4";
       document.querySelectorAll('input[name="paperMode"]').forEach(r => r.checked = r.value === state.paperMode);
       const pgStyle = document.getElementById("pageSizeStyle");
-      if (pgStyle) pgStyle.textContent = isA4 ? "@page { size: A4 landscape; margin: 0; }" : "@page { size: A3 portrait; margin: 0; }";
+      if (pgStyle) pgStyle.textContent = isA4 ? "@page { size: A4 landscape; margin: 0; }" : "@page { size: 330mm 483mm; margin: 0; }";
       const cutRow = document.getElementById("cutLineRow");
       if (cutRow) cutRow.style.display = isA4 ? "none" : "flex";
-      const pdfLabel = isA4 ? "Unduh PDF A4" : "Unduh PDF A3";
+      const pdfLabel = isA4 ? "Unduh PDF A4" : "Unduh PDF A3+";
       const btnPdf = document.getElementById("btnPdf");
       if (btnPdf) btnPdf.textContent = pdfLabel;
       const btnPdfPanel = document.getElementById("btnPdfPanel");
       if (btnPdfPanel) btnPdfPanel.textContent = pdfLabel;
       const lblStatSheets = document.getElementById("lblStatSheets");
-      if (lblStatSheets) lblStatSheets.textContent = isA4 ? "Lembar A4" : "Lembar A3";
+      if (lblStatSheets) lblStatSheets.textContent = isA4 ? "Lembar A4" : "Lembar A3+";
       const tip = document.getElementById("printTipText");
       if (tip) {
         tip.innerHTML = isA4
           ? '<strong>Cara Simpan PDF A4:</strong> Klik <em>Cetak / Unduh PDF A4</em> → <strong>Save as PDF</strong> → Kertas <strong>A4 Landscape</strong> → Margins <strong>None</strong> → centang <strong>Background graphics</strong>.'
-          : '<strong>Cara Simpan PDF A3:</strong> Klik <em>Cetak / Unduh PDF A3</em> → <strong>Save as PDF</strong> → Kertas <strong>A3 Portrait</strong> → Margins <strong>None</strong> → centang <strong>Background graphics</strong>.';
+          : '<strong>Cara Simpan PDF A3+:</strong> Kertas <strong>330 × 483 mm</strong> (isi 2 × 297×198 mm ukuran A4, jeda tengah <strong>3 mm</strong>) → Margins <strong>None</strong> → centang <strong>Background graphics</strong>.';
       }
       const setMeta = document.getElementById("accSetelanMeta");
-      if (setMeta) setMeta.textContent = `${isA4 ? "A4" : "A3"} • ${state.hijriYear.trim() || "—"} H`;
+      if (setMeta) setMeta.textContent = `${isA4 ? "A4" : "A3+"} • ${state.hijriYear.trim() || "—"} H`;
 
       // Sinkronkan kontrol A- / A+ / Wrap per kotak
       ["s38", "s39", "s40", "mu"].forEach(k => {
@@ -384,6 +384,10 @@ function fixPegon(t) {
           <div class="cert-field cert-s40${pgCls(s40)}${wrapCls("s40")}" ${fitSizeAttr(s40, "s40")}>${escapeHtml(s40)}</div>
           ${dt ? `<div class="cert-field cert-date${pgCls(dt)}">${escapeHtml(dt)}</div>` : ""}
           <div class="cert-field cert-muallim${pgCls(mu)}${wrapCls("mu")}" ${fitSizeAttr(mu, "mu")}>${escapeHtml(mu)}</div>
+          <button type="button" class="cert-hotspot hs-s38 no-print" data-fp="s38" title="Atur ukuran & wrap Sanad 38" aria-label="Atur Sanad 38"></button>
+          <button type="button" class="cert-hotspot hs-s39 no-print" data-fp="s39" title="Atur ukuran & wrap Sanad 39" aria-label="Atur Sanad 39"></button>
+          <button type="button" class="cert-hotspot hs-s40 no-print" data-fp="s40" title="Atur ukuran & wrap Sanad 40" aria-label="Atur Sanad 40"></button>
+          <button type="button" class="cert-hotspot hs-mu no-print" data-fp="mu" title="Atur ukuran & wrap Muallim" aria-label="Atur Muallim"></button>
         </div>
       `;
     }
@@ -395,7 +399,7 @@ function fixPegon(t) {
       const selectedAll = state.rows.filter(r => r.checked);
       const isA4 = state.paperMode === "a4";
       const sheetCount = isA4 ? selectedAll.length : Math.ceil(selectedAll.length / 2);
-      const paperLabel = isA4 ? "lembar A4" : "lembar A3";
+      const paperLabel = isA4 ? "lembar A4" : "lembar A3+";
       const badgeTxt = `${selectedAll.length} sertifikat • ${sheetCount} ${paperLabel}`;
 
       document.getElementById("statTotal").textContent = state.rows.length;
@@ -480,7 +484,7 @@ function fixPegon(t) {
           const botItem = toPrint[i + 1] || null;
           sheets.push(`
             <div class="a3-sheet">
-              <div class="a3-sheet-label">Lembar A3 #${Math.floor(i / 2) + 1} (297 × 420 mm)</div>
+              <div class="a3-sheet-label">Lembar A3+ #${Math.floor(i / 2) + 1} (330 × 483 mm • 2× 297×198 mm, jeda 3 mm)</div>
               ${buildCertHtml(topItem)}
               <div class="cut-line"></div>
               ${botItem ? buildCertHtml(botItem) : `<div class="cert-empty-slot">Slot bawah kosong (jumlah santri ganjil)</div>`}
@@ -959,7 +963,10 @@ function fixPegon(t) {
   const oldBtn = $("#btnToggleOsk"), btn = oldBtn.cloneNode(true);
   oldBtn.replaceWith(btn);
   function applyKbd() {
-    btn.textContent = custom ? "Keyboard: Arab Pegon" : "Keyboard: bawaan HP";
+    btn.classList.toggle("active", custom);
+    btn.title = custom
+      ? "Keyboard: Arab Pegon (klik untuk ganti ke bawaan HP)"
+      : "Keyboard: bawaan HP (klik untuk ganti ke Arab Pegon)";
     fields.forEach(f => f.setAttribute("inputmode", custom ? "none" : "text"));
     if (!custom) closeOsk();
   }
@@ -1009,24 +1016,29 @@ function fixPegon(t) {
     showToast(isA4 ? "Menyiapkan PDF A4..." : "Menyiapkan PDF A3...");
     await Promise.all(["400 40px Amiri", "400 40px 'Scheherazade New'"].map(f => document.fonts.load(f, "سند\u08B4")));
     const bg = await load(BG_ORIG_SRC), arrow = await load(ARROW_YI_HARIR_SRC);
-    const K = 8, W = 297 * 4, H = 198 * 4, S = K / 4; // 8 px per mm (±200 dpi)
-    const pageH = isA4 ? 210 : 420;
+    const K = 8; // 8 px per mm (±200 dpi)
+    const pageW = isA4 ? 297 : 330;
+    const pageH = isA4 ? 210 : 483;
+    const certWmm = 297;
+    const certHmm = 198;
+    const W = certWmm * 4, H = certHmm * 4, S = K / 4;
     const perPage = isA4 ? 1 : 2;
-    const cv = document.createElement("canvas"); cv.width = 297 * K; cv.height = pageH * K;
+    const cv = document.createElement("canvas"); cv.width = pageW * K; cv.height = pageH * K;
     const g = cv.getContext("2d");
     const host = document.createElement("div");
     host.style.cssText = `position:fixed;left:-9999px;top:0;width:${W}px`;
     document.body.append(host);
     const pdf = isA4
       ? new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "landscape", compress: true })
-      : new window.jspdf.jsPDF({ unit: "mm", format: "a3", orientation: "portrait", compress: true });
+      : new window.jspdf.jsPDF({ unit: "mm", format: [330, 483], orientation: "portrait", compress: true });
     for (let i = 0; i < rows.length; i += perPage) {
       g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
       rows.slice(i, i + perPage).forEach((r, n) => {
         host.innerHTML = buildCertHtml(r);
         const cert = host.firstElementChild; cert.style.width = W + "px";
         cert.querySelectorAll(".cert-field").forEach(el => el.classList.toggle("pg", el.textContent.includes("\u08B4")));
-        const x = 0, y = isA4 ? 6 * K : (n ? 222 : 0) * K;
+        const x = isA4 ? 0 : 16.5 * K; // A3+: margin kiri & kanan 16.5 mm
+        const y = isA4 ? 6 * K : (n ? 243 : 42) * K; // A3+: 42 + 198 + 3 + 198 + 42 = 483 mm
         g.drawImage(bg, x, y, W * S, H * S);
         if (cert.classList.contains("is-yi")) g.drawImage(arrow, x + W * S * .625, y + H * S * .7, W * S * .04, H * S * .085);
         cert.querySelectorAll(".cert-field").forEach(el => {
@@ -1057,13 +1069,13 @@ function fixPegon(t) {
         });
       });
       if (!isA4 && state.cutLine) {
-        g.strokeStyle = "#999"; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(40, 210 * K); g.lineTo(cv.width - 40, 210 * K); g.stroke();
+        g.strokeStyle = "#888"; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(20, 241.5 * K); g.lineTo(cv.width - 20, 241.5 * K); g.stroke();
       }
-      if (i) isA4 ? pdf.addPage("a4", "landscape") : pdf.addPage("a3", "portrait");
-      pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", 0, 0, 297, pageH);
+      if (i) isA4 ? pdf.addPage("a4", "landscape") : pdf.addPage([330, 483], "portrait");
+      pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", 0, 0, pageW, pageH);
     }
     host.remove();
-    pdf.save(isA4 ? "sanad-a4.pdf" : "sanad-a3.pdf");
+    pdf.save(isA4 ? "sanad-a4.pdf" : "sanad-a3plus.pdf");
     if ($("#chkLepas").checked) {
       rows.forEach(r => r.checked = false);
       renderAll(); saveState();
@@ -1173,4 +1185,122 @@ function fixPegon(t) {
     } catch (e) { pesan("Server tidak bisa dihubungi. Periksa internet dan URL."); }
   };
   kunci.addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnVerif").click(); });
+})();
+
+// ===== Zoom Khusus Preview, Quick Wrap & Popup Lingkaran Nomor =====
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const stage = $("previewStage"), viewport = $("previewViewport");
+  const btnOut = $("btnZoomOut"), btnIn = $("btnZoomIn"), btnReset = $("btnZoomReset");
+  let zoomPct = 100;
+  try { zoomPct = Math.max(50, Math.min(220, Number(localStorage.getItem("buq_preview_zoom")) || 100)); } catch (e) {}
+
+  function applyZoom() {
+    if (!stage || !btnReset) return;
+    btnReset.textContent = zoomPct + "%";
+    stage.style.zoom = (zoomPct / 100).toFixed(2);
+    try { localStorage.setItem("buq_preview_zoom", String(zoomPct)); } catch (e) {}
+  }
+  if (btnOut) btnOut.onclick = () => { zoomPct = Math.max(50, zoomPct - 10); applyZoom(); };
+  if (btnIn) btnIn.onclick = () => { zoomPct = Math.min(220, zoomPct + 10); applyZoom(); };
+  if (btnReset) btnReset.onclick = () => { zoomPct = 100; applyZoom(); };
+  if (viewport) {
+    viewport.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      zoomPct = Math.max(50, Math.min(220, zoomPct + (e.deltaY < 0 ? 10 : -10)));
+      applyZoom();
+    }, { passive: false });
+  }
+  applyZoom();
+
+  // Quick Wrap icon button di sebelah input Nama Santri
+  const btnQuickWrap = $("btnQuickWrap");
+  function getActiveSantriField() {
+    const key = ($("inMuallimSelect") && $("inMuallimSelect").value) || "";
+    const cfg = MUALLIM_MAP[key];
+    return (cfg && cfg.pos === 40) ? "s40" : "s39";
+  }
+  function syncQuickWrapBtn() {
+    if (!btnQuickWrap) return;
+    const fk = getActiveSantriField();
+    const isWrap = Boolean(state.fieldStyle && state.fieldStyle[fk] && state.fieldStyle[fk].wrap);
+    btnQuickWrap.classList.toggle("active", isWrap);
+    btnQuickWrap.title = `Wrap teks nama santri (${fk.toUpperCase()}): ${isWrap ? "AKTIF" : "NONAKTIF"}`;
+  }
+  if (btnQuickWrap) {
+    btnQuickWrap.onclick = () => {
+      const fk = getActiveSantriField();
+      const fs = state.fieldStyle[fk] || (state.fieldStyle[fk] = { scale: 100, wrap: false });
+      fs.wrap = !fs.wrap;
+      syncQuickWrapBtn();
+      applyCalibration(); renderPreview(); saveState();
+      showToast(`Wrap ${fk.toUpperCase()}: ${fs.wrap ? "aktif" : "nonaktif"}`);
+    };
+  }
+  const muSel = $("inMuallimSelect");
+  if (muSel) muSel.addEventListener("change", syncQuickWrapBtn);
+  const pickerEl = $("picker");
+  if (pickerEl) pickerEl.addEventListener("click", () => setTimeout(syncQuickWrapBtn, 10));
+  syncQuickWrapBtn();
+
+  // Popup mini dinamis saat klik lingkaran nomor 38 / 39 / 40 / Muallim
+  const pop = $("fieldPopover"), fpTitle = $("fpTitle"), fpVal = $("fpVal");
+  const fpDec = $("fpDec"), fpInc = $("fpInc"), fpWrap = $("fpWrap"), fpClose = $("fpClose");
+  const NAMES = { s38: "Sanad 38", s39: "Sanad 39", s40: "Sanad 40", mu: "Muallim" };
+  let activeFp = null;
+
+  function syncPop() {
+    if (!activeFp || !pop) return;
+    const fs = state.fieldStyle[activeFp] || { scale: 100, wrap: false };
+    fpTitle.textContent = NAMES[activeFp] || activeFp;
+    fpVal.textContent = fs.scale + "%";
+    fpWrap.classList.toggle("active", Boolean(fs.wrap));
+  }
+  function closePop() {
+    if (pop) pop.hidden = true;
+    activeFp = null;
+  }
+  function openPop(fieldKey, anchorEl) {
+    if (!pop || !anchorEl) return;
+    activeFp = fieldKey;
+    syncPop();
+    pop.hidden = false;
+    const r = anchorEl.getBoundingClientRect();
+    const pw = pop.offsetWidth || 216, ph = pop.offsetHeight || 82;
+    const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+    const top = (r.top - ph - 10 > 8) ? (r.top - ph - 10) : Math.min(window.innerHeight - ph - 8, r.bottom + 10);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
+  document.addEventListener("click", (e) => {
+    const hs = e.target.closest(".cert-hotspot");
+    if (hs) {
+      e.preventDefault(); e.stopPropagation();
+      openPop(hs.dataset.fp, hs);
+      return;
+    }
+    if (pop && !pop.hidden && !e.target.closest("#fieldPopover")) closePop();
+  });
+  if (fpClose) fpClose.onclick = closePop;
+  if (fpDec) fpDec.onclick = () => {
+    if (!activeFp) return;
+    const fs = state.fieldStyle[activeFp] || (state.fieldStyle[activeFp] = { scale: 100, wrap: false });
+    fs.scale = Math.max(50, fs.scale - 10);
+    syncPop(); applyCalibration(); renderPreview(); saveState();
+  };
+  if (fpInc) fpInc.onclick = () => {
+    if (!activeFp) return;
+    const fs = state.fieldStyle[activeFp] || (state.fieldStyle[activeFp] = { scale: 100, wrap: false });
+    fs.scale = Math.min(160, fs.scale + 10);
+    syncPop(); applyCalibration(); renderPreview(); saveState();
+  };
+  if (fpWrap) fpWrap.onclick = () => {
+    if (!activeFp) return;
+    const fs = state.fieldStyle[activeFp] || (state.fieldStyle[activeFp] = { scale: 100, wrap: false });
+    fs.wrap = !fs.wrap;
+    syncPop(); syncQuickWrapBtn(); applyCalibration(); renderPreview(); saveState();
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); });
 })();

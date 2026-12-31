@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="stylesheet" href="style.css" />
-  <style id="pageSizeStyle">@page { size: A3 portrait; margin: 0; }</style>
+  <style id="pageSizeStyle">@page { size: 330mm 483mm; margin: 0; }</style>
 </head>
 <body>
   <header class="topbar no-print">
@@ -76,19 +76,24 @@
         <div class="card-body acc-body">
           <button type="button" id="chosen" class="chosen"></button>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-            <div class="tabs" style="margin:0; flex:1;">
-              <button type="button" class="tab-btn active" data-tab="manual">Manual</button>
-              <button type="button" class="tab-btn" data-tab="excel">Excel/CSV</button>
-              <button type="button" class="tab-btn" data-tab="paste">Tempel</button>
-            </div>
-            <button type="button" class="btn-light btn-xs" id="btnToggleOsk">⌨️ OSK</button>
+          <div class="tabs" style="margin-bottom:8px;">
+            <button type="button" class="tab-btn active" data-tab="manual">Manual</button>
+            <button type="button" class="tab-btn" data-tab="excel">Excel/CSV</button>
+            <button type="button" class="tab-btn" data-tab="paste">Tempel</button>
           </div>
 
           <div class="tab-pane active" id="tab-manual">
             <div class="field">
-              <label>Ketik Nama Santri <span class="hint">Gunakan OSK Arab / Pegon</span></label>
-              <input type="text" id="inSantriSimple" class="rtl-input" placeholder="مثال: محمد مجتبى / ليلي وحيو افريدا بنت سوياتنا" data-osk-label="Nama Santri" />
+              <label>Ketik Nama Santri</label>
+              <div class="input-icon-row">
+                <input type="text" id="inSantriSimple" class="rtl-input" placeholder="مثال: محمد مجتبى / ليلي وحيو افريدا بنت سوياتنا" data-osk-label="Nama Santri" />
+                <button type="button" class="btn-light icon-tool-btn" id="btnQuickWrap" title="Wrap teks nama santri (aktif/nonaktif)" aria-label="Wrap teks nama santri">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/></svg>
+                </button>
+                <button type="button" class="btn-light icon-tool-btn" id="btnToggleOsk" title="Keyboard: Arab Pegon (klik untuk ganti ke bawaan HP)" aria-label="Ganti keyboard Arab Pegon atau bawaan HP">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></svg>
+                </button>
+              </div>
             </div>
 
             <details class="cal-details" id="advDetails" style="margin-bottom:8px;">
@@ -209,7 +214,7 @@
           <div class="field">
             <label>Ukuran Kertas Cetak</label>
             <div class="paper-toggle" role="radiogroup" aria-label="Ukuran Kertas">
-              <label class="paper-opt"><input type="radio" name="paperMode" value="a3" checked /> <span><strong>A3</strong> (isi 2)</span></label>
+              <label class="paper-opt"><input type="radio" name="paperMode" value="a3" checked /> <span><strong>A3+</strong> (isi 2)</span></label>
               <label class="paper-opt"><input type="radio" name="paperMode" value="a4" /> <span><strong>A4</strong> (tunggal)</span></label>
             </div>
           </div>
@@ -220,13 +225,13 @@
               <input type="text" id="inHijriYear" value="1448" placeholder="1448" style="max-width:105px; font-weight:700; text-align:center;" />
               <div id="hijriPreview" style="flex:1; background:var(--sage-soft); border:1px solid var(--border); border-radius:9px; padding:5px 9px; direction:rtl; text-align:center; font-family:var(--arabic-font); font-size:18px; font-weight:700; color:var(--forest);">٢٥ جمادى الأولى ١٤٤٨ هـ</div>
             </div>
-            <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:400; color:var(--muted); margin-top:5px; cursor:pointer;">
-              <input type="checkbox" id="chkShowDate" checked style="accent-color:var(--forest);" /> Cetak tanggal di bawah sertifikat
+            <label class="inline-chk">
+              <input type="checkbox" id="chkShowDate" checked /> <span>Cetak tanggal di bawah sertifikat</span>
             </label>
           </div>
 
-          <label style="display:flex; align-items:center; gap:7px; font-size:12px; cursor:pointer; margin-bottom:10px;" id="cutLineRow">
-            <input type="checkbox" id="chkCutLine" checked style="accent-color:var(--forest);" /> Tampilkan garis potong tengah (✂) di kertas A3
+          <label class="inline-chk" id="cutLineRow" style="margin-bottom:10px;">
+            <input type="checkbox" id="chkCutLine" checked /> <span>Tampilkan garis potong tengah (✂) di kertas A3+</span>
           </label>
 
           <div class="field" style="margin-bottom:10px;">
@@ -302,9 +307,18 @@
         <div class="print-tip" id="printTipText">
           <strong>Cara Simpan PDF A3:</strong> Klik <em>Cetak / Unduh PDF A3</em> → <strong>Save as PDF</strong> → Kertas <strong>A3 Portrait</strong> → Margins <strong>None</strong> → centang <strong>Background graphics</strong>.
         </div>
-        <div style="font-size:12px; color:var(--forest); font-weight:700;" id="previewBadge">0 lembar A3</div>
+        <div class="preview-right-tools">
+          <div class="zoom-bar" aria-label="Zoom preview saja">
+            <button type="button" class="btn-light btn-xs" id="btnZoomOut" title="Perkecil preview (panel kontrol tetap)">−</button>
+            <button type="button" class="btn-light btn-xs zoom-val" id="btnZoomReset" title="Reset zoom ke 100%">100%</button>
+            <button type="button" class="btn-light btn-xs" id="btnZoomIn" title="Perbesar preview (panel kontrol tetap)">+</button>
+          </div>
+          <div style="font-size:12px; color:var(--forest); font-weight:700;" id="previewBadge">0 lembar A3</div>
+        </div>
       </div>
-      <div class="preview-stage" id="previewStage"></div>
+      <div class="preview-viewport" id="previewViewport">
+        <div class="preview-stage" id="previewStage"></div>
+      </div>
     </section>
   </main>
 
@@ -340,6 +354,18 @@
     </div>
   </div>
 
+  <div class="field-popover no-print" id="fieldPopover" hidden>
+    <div class="fp-head">
+      <strong id="fpTitle">Sanad 39</strong>
+      <button type="button" class="fp-close" id="fpClose" aria-label="Tutup">×</button>
+    </div>
+    <div class="fp-controls">
+      <button type="button" class="btn-light btn-xs" id="fpDec" title="Perkecil teks">A-</button>
+      <span class="fc-val" id="fpVal">100%</span>
+      <button type="button" class="btn-light btn-xs" id="fpInc" title="Perbesar teks">A+</button>
+      <button type="button" class="btn-light btn-xs" id="fpWrap" title="Wrap teks">Wrap</button>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
 
   <script src="assets/images.js"></script>

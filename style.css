@@ -590,3 +590,150 @@ details.acc.is-locked .acc-meta {
 body:not(.admin) #btnLogoutTop { display: none !important; }
 body.admin #btnLogoutTop { display: inline-flex; }
 body.admin #btnMasuk { display: none !important; }
+
+/* ===== Tombol Ikon Sebelah Input Nama Santri ===== */
+.input-icon-row { display: flex; align-items: stretch; gap: 6px; }
+.input-icon-row input { flex: 1; min-width: 0; }
+.icon-tool-btn {
+  width: 42px; min-width: 42px; min-height: 42px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; color: var(--forest);
+}
+.icon-tool-btn.active {
+  background: var(--forest) !important; color: #fff !important; border-color: var(--forest) !important;
+}
+
+/* ===== Perataan Checkbox Label Rapi ===== */
+.inline-chk {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  cursor: pointer;
+  margin-top: 6px;
+  text-align: left;
+  width: auto !important;
+}
+.inline-chk input[type="checkbox"] {
+  accent-color: var(--forest);
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+/* ===== Zoom Khusus Area Preview (Panel Kontrol Tetap 100%) ===== */
+.preview-right-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.zoom-bar {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: var(--sage-soft); border: 1px solid var(--border);
+  border-radius: 9px; padding: 2px;
+}
+.zoom-bar button {
+  min-height: 28px; min-width: 28px; padding: 0 7px;
+  border: none; background: transparent; color: var(--forest); font-weight: 700;
+}
+.zoom-bar button:hover { background: rgba(27,48,39,0.08); }
+.zoom-bar .zoom-val { min-width: 48px; font-size: 11.5px; }
+.preview-viewport {
+  overflow: auto;
+  max-height: calc(100vh - 130px);
+  padding: 6px 4px 16px;
+  border-radius: 10px;
+}
+.preview-viewport .preview-stage {
+  transform-origin: top center;
+  width: fit-content;
+  min-width: 100%;
+  margin: 0 auto;
+}
+@media print {
+  .preview-viewport { overflow: visible !important; max-height: none !important; padding: 0 !important; }
+  .preview-stage { zoom: 1 !important; transform: none !important; width: auto !important; }
+  .cert-hotspot, .field-popover { display: none !important; }
+}
+
+/* ===== Hotspot Lingkaran Nomor Sanad (Klik di Canvas) ===== */
+.cert-hotspot {
+  position: absolute;
+  z-index: 6;
+  border-radius: 999px;
+  background: rgba(196,150,63,0.12);
+  border: 1.5px solid rgba(196,150,63,0.55);
+  cursor: pointer;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  transition: background 0.14s ease, transform 0.12s ease, border-color 0.14s ease;
+}
+.cert-hotspot:hover {
+  background: rgba(196,150,63,0.32);
+  border-color: var(--gold);
+  transform: scale(1.12);
+}
+.cert-hotspot.hs-s38 { left: 60.1%; top: 72.4%; width: 3.1%; height: 4.5%; }
+.cert-hotspot.hs-s39 { left: 40.4%; top: 72.4%; width: 3.1%; height: 4.5%; }
+.cert-hotspot.hs-s40 { left: 20.8%; top: 72.4%; width: 3.1%; height: 4.5%; }
+.cert-hotspot.hs-mu  { left: 56.2%; top: 93.1%; width: 3.0%; height: 4.3%; }
+
+/* ===== Popup Mini Dinamis di Lingkaran Nomor ===== */
+.field-popover {
+  position: fixed;
+  z-index: 120;
+  background: var(--forest);
+  color: #f4f7f0;
+  border: 1px solid rgba(203,217,181,0.32);
+  border-radius: 12px;
+  padding: 9px 10px;
+  box-shadow: 0 12px 28px rgba(10,22,16,0.38);
+  min-width: 210px;
+}
+.field-popover[hidden] { display: none !important; }
+.fp-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 7px; font-size: 12.5px; color: #cbd9b5;
+}
+.fp-close {
+  background: transparent !important; border: none !important;
+  color: #cbd9b5 !important; font-size: 18px; line-height: 1;
+  padding: 0 4px; cursor: pointer; min-height: 0 !important;
+}
+.fp-controls { display: flex; align-items: center; gap: 5px; }
+.fp-controls .fc-val { color: #fff; min-width: 38px; text-align: center; font-size: 12px; font-weight: 700; }
+.fp-controls button { min-height: 30px; padding: 3px 9px; }
+.fp-controls #fpWrap.active { background: var(--gold) !important; color: #1b3027 !important; border-color: var(--gold) !important; }
+
+/* ===== A3+ (330 x 483 mm) Isi 2 x (300 x 200 mm) Sekali Potong (jarak tengah 3 mm) ===== */
+.a3-sheet {
+  aspect-ratio: 330 / 483 !important;
+  padding: 8.70% 5.00% !important; /* 42mm/483mm atas-bawah, 16.5mm/330mm kiri-kanan */
+  justify-content: space-between !important;
+  gap: 0 !important;
+}
+.a3-sheet .cert, .a3-sheet .cert-empty-slot {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 3 / 2 !important;
+}
+.a3-sheet .cut-line {
+  width: 100% !important;
+  margin: 0 !important;
+}
+@media print {
+  .a3-sheet {
+    width: 330mm !important;
+    height: 482.5mm !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    padding: 42mm 16.5mm !important;
+    justify-content: space-between !important;
+  }
+  .a3-sheet .cert {
+    width: 297mm !important;
+    height: 198mm !important;
+    aspect-ratio: auto !important;
+  }
+}
