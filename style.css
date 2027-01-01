@@ -809,3 +809,116 @@ body.admin #btnMasuk { display: none !important; }
 .fc-bold.active { background: var(--forest) !important; color: #fff !important; border-color: var(--forest) !important; }
 .fp-controls #fpBold.active { background: var(--gold) !important; color: #1b3027 !important; border-color: var(--gold) !important; }
 .field-popover { min-width: 245px; }
+
+/* ===== Kunci Bingkai Viewport Preview (Scrollbar Kanan & Bawah Selalu Terlihat) ===== */
+@media (min-width: 768px) {
+  #desktopPreviewCol {
+    height: calc(100vh - 86px) !important;
+    position: sticky;
+    top: 72px;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    min-width: 0 !important;
+  }
+  #desktopPreviewCol .preview-toolbar {
+    flex-shrink: 0 !important;
+    margin-bottom: 8px !important;
+  }
+  #desktopPreviewCol .preview-viewport {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    overflow-x: scroll !important;
+    overflow-y: scroll !important;
+    scrollbar-gutter: stable both-edges;
+    scrollbar-width: thin;
+    scrollbar-color: #8f9e92 #e8eee5;
+  }
+  #desktopPreviewCol .preview-viewport::-webkit-scrollbar { width: 10px; height: 10px; }
+  #desktopPreviewCol .preview-viewport::-webkit-scrollbar-track { background: #e8eee5; border-radius: 6px; }
+  #desktopPreviewCol .preview-viewport::-webkit-scrollbar-thumb { background: #8f9e92; border-radius: 6px; border: 2px solid #e8eee5; }
+  #desktopPreviewCol .preview-viewport::-webkit-scrollbar-thumb:hover { background: var(--forest); }
+}
+
+/* ===== Layout Aplikasi Desktop Terkunci (Seperti CorelDRAW / Figma) ===== */
+@media (min-width: 768px) {
+  html, body {
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  body {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .topbar {
+    flex-shrink: 0 !important;
+  }
+  .workspace {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    padding: 10px 14px !important;
+    align-items: stretch !important;
+  }
+  #desktopPreviewCol {
+    height: 100% !important;
+    min-height: 0 !important;
+    position: static !important;
+    top: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  #desktopPreviewCol .preview-viewport {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow: auto !important;
+  }
+  .panel-stack {
+    height: 100% !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    position: static !important;
+    top: auto !important;
+    overflow-y: auto !important;
+    padding-bottom: 16px;
+  }
+}
+@media print {
+  html, body, .workspace, #desktopPreviewCol, .preview-viewport {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+}
+
+/* ===== Scrollbar Horizontal di Atas Preview ===== */
+.hscroll-top {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 14px;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: #e8eee5;
+  scrollbar-width: thin;
+  scrollbar-color: #6b7d6f #e8eee5;
+}
+.hscroll-top > div { height: 1px; }
+.hscroll-top::-webkit-scrollbar { height: 10px; }
+.hscroll-top::-webkit-scrollbar-track { background: #e8eee5; border-radius: 6px; }
+.hscroll-top::-webkit-scrollbar-thumb { background: #6b7d6f; border-radius: 6px; border: 2px solid #e8eee5; }
+.hscroll-top::-webkit-scrollbar-thumb:hover { background: var(--forest); }
+@media (min-width: 768px) {
+  #desktopPreviewCol .preview-viewport {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+  }
+}

@@ -1338,3 +1338,34 @@ function fixPegon(t) {
   };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); });
 })();
+
+
+// ===== Sinkronisasi Scrollbar Horizontal Atas =====
+(() => {
+  const topBar = document.getElementById("hscrollTop");
+  const topInner = document.getElementById("hscrollInner");
+  const vp = document.getElementById("previewViewport");
+  if (!topBar || !topInner || !vp) return;
+
+  let lock = false;
+  function syncWidth() {
+    topInner.style.width = Math.max(vp.scrollWidth, vp.clientWidth) + "px";
+    topBar.style.visibility = vp.scrollWidth > vp.clientWidth + 2 ? "visible" : "hidden";
+    topBar.scrollLeft = vp.scrollLeft;
+  }
+  topBar.addEventListener("scroll", () => {
+    if (lock) return;
+    lock = true; vp.scrollLeft = topBar.scrollLeft; lock = false;
+  });
+  vp.addEventListener("scroll", () => {
+    if (lock) return;
+    lock = true; topBar.scrollLeft = vp.scrollLeft; lock = false;
+  });
+  const stageEl = document.getElementById("previewStage");
+  if (window.ResizeObserver && stageEl) {
+    new ResizeObserver(syncWidth).observe(stageEl);
+    new ResizeObserver(syncWidth).observe(vp);
+  }
+  window.addEventListener("resize", syncWidth);
+  setTimeout(syncWidth, 120);
+})();
