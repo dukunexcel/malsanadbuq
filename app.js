@@ -89,12 +89,12 @@ function fixPegon(t) {
     const KEYS_DIGITS = ["١","٢","٣","٤","٥","٦","٧","٨","٩","٠"];
 
     const DEFAULT_FIELD_STYLE = () => ({
-      s38: { scale: 100, wrap: false },
-      s39: { scale: 100, wrap: false },
-      s40: { scale: 100, wrap: false },
-      mu:  { scale: 100, wrap: false }
+      s38: { scale: 100, wrap: false, bold: false },
+      s39: { scale: 100, wrap: false, bold: false },
+      s40: { scale: 100, wrap: false, bold: false },
+      mu:  { scale: 100, wrap: false, bold: false }
     });
-    const FIELD_BASE_CQW = { s38: 1.55, s39: 1.55, s40: 1.55, mu: 1.45 };
+    const FIELD_BASE_CQW = { s38: 2.17, s39: 2.17, s40: 2.17, mu: 2.03 };
 
     let state = {
       rows: [], editingId: null, hijriYear: "1448", showDate: true,
@@ -225,7 +225,7 @@ function fixPegon(t) {
           if (p.fieldStyle && typeof p.fieldStyle === "object") {
             ["s38", "s39", "s40", "mu"].forEach(k => {
               const s = p.fieldStyle[k];
-              if (s) defFs[k] = { scale: Math.max(50, Math.min(160, Number(s.scale) || 100)), wrap: Boolean(s.wrap) };
+              if (s) defFs[k] = { scale: Math.max(50, Math.min(200, Number(s.scale) || defFs[k].scale)), wrap: Boolean(s.wrap), bold: Boolean(s.bold) };
             });
           }
           state.fieldStyle = defFs;
@@ -332,11 +332,13 @@ function fixPegon(t) {
 
       // Sinkronkan kontrol A- / A+ / Wrap per kotak
       ["s38", "s39", "s40", "mu"].forEach(k => {
-        const fs = (state.fieldStyle && state.fieldStyle[k]) || { scale: 100, wrap: false };
+        const fs = (state.fieldStyle && state.fieldStyle[k]) || { scale: 100, wrap: false, bold: false };
         const valEl = document.getElementById("fcVal-" + k);
         if (valEl) valEl.textContent = fs.scale + "%";
         const wrapBtn = document.querySelector(`.fc-row[data-field="${k}"] .fc-wrap`);
         if (wrapBtn) wrapBtn.classList.toggle("active", Boolean(fs.wrap));
+        const boldBtn = document.querySelector(`.fc-row[data-field="${k}"] .fc-bold`);
+        if (boldBtn) boldBtn.classList.toggle("active", Boolean(fs.bold));
       });
     }
 
@@ -352,7 +354,15 @@ function fixPegon(t) {
 
     function wrapCls(fieldKey) {
       const fs = (state.fieldStyle && state.fieldStyle[fieldKey]);
-      return (fs && fs.wrap) ? " is-wrap" : "";
+      return ((fs && fs.wrap) ? " is-wrap" : "") + ((fs && fs.bold) ? " is-bold" : "");
+    }
+
+    function formatFieldText(text, fieldKey) {
+      const esc = escapeHtml(text || "");
+      const fs = state.fieldStyle && state.fieldStyle[fieldKey];
+      if (!fs || !fs.wrap) return esc;
+      // Potong otomatis sebelum بن / بنت / ابن agar nasab turun rapi ke baris 2
+      return esc.replace(/\s+(?=(?:بِنْتُ?|بِنْ|بنت|بن|إبن|ابن)(?:\s|$))/, "<br>");
     }
 
     // Gelar di kotak Sanad: كياهي (putra) atau ياهي (putri), tanpa الحاج
@@ -379,11 +389,11 @@ function fixPegon(t) {
         <div class="${cls}">
           <img class="cert-bg" src="${BG_ORIG_SRC}" alt="Background Sanad" />
           <img class="cert-arrow-patch" src="${ARROW_YI_HARIR_SRC}" alt="" />
-          <div class="cert-field cert-s38${pgCls(s38)}${wrapCls("s38")}" ${fitSizeAttr(s38, "s38")}>${escapeHtml(s38)}</div>
-          <div class="cert-field cert-s39${pgCls(s39)}${wrapCls("s39")}" ${fitSizeAttr(s39, "s39")}>${escapeHtml(s39)}</div>
-          <div class="cert-field cert-s40${pgCls(s40)}${wrapCls("s40")}" ${fitSizeAttr(s40, "s40")}>${escapeHtml(s40)}</div>
+          <div class="cert-field cert-s38${pgCls(s38)}${wrapCls("s38")}" ${fitSizeAttr(s38, "s38")}>${formatFieldText(s38, "s38")}</div>
+          <div class="cert-field cert-s39${pgCls(s39)}${wrapCls("s39")}" ${fitSizeAttr(s39, "s39")}>${formatFieldText(s39, "s39")}</div>
+          <div class="cert-field cert-s40${pgCls(s40)}${wrapCls("s40")}" ${fitSizeAttr(s40, "s40")}>${formatFieldText(s40, "s40")}</div>
           ${dt ? `<div class="cert-field cert-date${pgCls(dt)}">${escapeHtml(dt)}</div>` : ""}
-          <div class="cert-field cert-muallim${pgCls(mu)}${wrapCls("mu")}" ${fitSizeAttr(mu, "mu")}>${escapeHtml(mu)}</div>
+          <div class="cert-field cert-muallim${pgCls(mu)}${wrapCls("mu")}" ${fitSizeAttr(mu, "mu")}>${formatFieldText(mu, "mu")}</div>
           <button type="button" class="cert-hotspot hs-s38 no-print" data-fp="s38" title="Atur ukuran & wrap Sanad 38" aria-label="Atur Sanad 38"></button>
           <button type="button" class="cert-hotspot hs-s39 no-print" data-fp="s39" title="Atur ukuran & wrap Sanad 39" aria-label="Atur Sanad 39"></button>
           <button type="button" class="cert-hotspot hs-s40 no-print" data-fp="s40" title="Atur ukuran & wrap Sanad 40" aria-label="Atur Sanad 40"></button>
@@ -821,7 +831,8 @@ function fixPegon(t) {
         const k = row.dataset.field;
         const fs = state.fieldStyle[k] || (state.fieldStyle[k] = { scale: 100, wrap: false });
         if (e.target.closest(".fc-dec")) fs.scale = Math.max(50, fs.scale - 10);
-        else if (e.target.closest(".fc-inc")) fs.scale = Math.min(160, fs.scale + 10);
+        else if (e.target.closest(".fc-inc")) fs.scale = Math.min(200, fs.scale + 10);
+        else if (e.target.closest(".fc-bold")) fs.bold = !fs.bold;
         else if (e.target.closest(".fc-wrap")) fs.wrap = !fs.wrap;
         else return;
         applyCalibration(); renderPreview(); saveState();
@@ -993,6 +1004,10 @@ function fixPegon(t) {
 
   // Helper gambar teks RTL (1 baris atau wrap) di Canvas PDF
   function wrapArabicLines(ctx, text, maxW) {
+    const nasabParts = text.split(/\s+(?=(?:بِنْتُ?|بِنْ|بنت|بن|إبن|ابن)(?:\s|$))/);
+    if (nasabParts.length >= 2) {
+      return [nasabParts[0].trim(), nasabParts.slice(1).join(" ").trim()].filter(Boolean);
+    }
     const words = text.split(/\s+/).filter(Boolean);
     if (words.length <= 1) return [text];
     const lines = [];
@@ -1258,16 +1273,17 @@ function fixPegon(t) {
 
   // Popup mini dinamis saat klik lingkaran nomor 38 / 39 / 40 / Muallim
   const pop = $("fieldPopover"), fpTitle = $("fpTitle"), fpVal = $("fpVal");
-  const fpDec = $("fpDec"), fpInc = $("fpInc"), fpWrap = $("fpWrap"), fpClose = $("fpClose");
+  const fpDec = $("fpDec"), fpInc = $("fpInc"), fpBold = $("fpBold"), fpWrap = $("fpWrap"), fpClose = $("fpClose");
   const NAMES = { s38: "Sanad 38", s39: "Sanad 39", s40: "Sanad 40", mu: "Muallim" };
   let activeFp = null;
 
   function syncPop() {
     if (!activeFp || !pop) return;
-    const fs = state.fieldStyle[activeFp] || { scale: 100, wrap: false };
+    const fs = state.fieldStyle[activeFp] || { scale: 100, wrap: false, bold: false };
     fpTitle.textContent = NAMES[activeFp] || activeFp;
     fpVal.textContent = fs.scale + "%";
     fpWrap.classList.toggle("active", Boolean(fs.wrap));
+    if (fpBold) fpBold.classList.toggle("active", Boolean(fs.bold));
   }
   function closePop() {
     if (pop) pop.hidden = true;
@@ -1304,8 +1320,14 @@ function fixPegon(t) {
   };
   if (fpInc) fpInc.onclick = () => {
     if (!activeFp) return;
-    const fs = state.fieldStyle[activeFp] || (state.fieldStyle[activeFp] = { scale: 100, wrap: false });
-    fs.scale = Math.min(160, fs.scale + 10);
+    const fs = state.fieldStyle[activeFp] || (state.fieldStyle[activeFp] = { scale: 100, wrap: false, bold: false });
+    fs.scale = Math.min(200, fs.scale + 10);
+    syncPop(); applyCalibration(); renderPreview(); saveState();
+  };
+  if (fpBold) fpBold.onclick = () => {
+    if (!activeFp) return;
+    const fs = state.fieldStyle[activeFp] || (state.fieldStyle[activeFp] = { scale: 100, wrap: false, bold: false });
+    fs.bold = !fs.bold;
     syncPop(); applyCalibration(); renderPreview(); saveState();
   };
   if (fpWrap) fpWrap.onclick = () => {

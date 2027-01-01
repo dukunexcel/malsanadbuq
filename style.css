@@ -453,7 +453,7 @@ body.admin .guest-notice { display: none; }
 }
 .cert-s38, .cert-s39, .cert-s40 {
   top: 70.9%; height: 6.9%;
-  font-size: calc(1.55cqw * var(--cert-font-scale));
+  font-size: calc(2.17cqw * var(--cert-font-scale));
 }
 .cert-date {
   left: 38.5%; width: 11.9%; top: 82.1%; height: 3.2%;
@@ -465,7 +465,7 @@ body.admin .guest-notice { display: none; }
   left: 31.4%; width: 25%; top: 92.6%; height: 4.8%;
   justify-content: flex-start; text-align: right; direction: rtl;
   padding: 0 0.8% 0 0.4%;
-  font-size: calc(1.45cqw * var(--cert-font-scale));
+  font-size: calc(2.03cqw * var(--cert-font-scale));
 }
 
 /* ===== Mode Kertas A4 Tunggal ===== */
@@ -795,3 +795,17 @@ body.admin #btnMasuk { display: none !important; }
   .preview-viewport { background: none !important; overflow: visible !important; max-height: none !important; padding: 0 !important; }
   .preview-viewport .preview-stage { width: auto !important; display: block !important; }
 }
+
+/* ===== Geser Teks & Hotspot Kolom 38-40 & Muallim Agak ke Kanan + Bold ===== */
+.cert-s38 { width: 15.0% !important; padding: 0 0.5% 0 0.4% !important; }
+.cert-s39 { width: 15.1% !important; padding: 0 0.5% 0 0.4% !important; }
+.cert-s40 { width: 15.4% !important; padding: 0 0.5% 0 0.4% !important; }
+.cert-hotspot.hs-s38 { left: 61.0% !important; }
+.cert-hotspot.hs-s39 { left: 41.3% !important; }
+.cert-hotspot.hs-s40 { left: 21.7% !important; }
+.cert-hotspot.hs-mu  { left: 57.0% !important; }
+.cert-field.is-bold { font-weight: 700 !important; }
+.fc-bold { font-weight: 700; min-width: 28px; }
+.fc-bold.active { background: var(--forest) !important; color: #fff !important; border-color: var(--forest) !important; }
+.fp-controls #fpBold.active { background: var(--gold) !important; color: #1b3027 !important; border-color: var(--gold) !important; }
+.field-popover { min-width: 245px; }
