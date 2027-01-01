@@ -1369,3 +1369,109 @@ function fixPegon(t) {
   window.addEventListener("resize", syncWidth);
   setTimeout(syncWidth, 120);
 })();
+
+
+// ===== PWA: Service Worker & Banner Instal (Android & iOS, 3 Hari) =====
+(() => {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  const banner = document.getElementById("pwaBanner");
+  const subText = document.getElementById("pwaSubText");
+  const btnInstall = document.getElementById("btnPwaInstall");
+  const btnDismiss = document.getElementById("btnPwaDismiss");
+  const btnTop = document.getElementById("btnPwaTop");
+  if (!banner || !btnInstall || !btnDismiss || !btnTop) return;
+
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isIOS = () =>
+    /iphone|ipad|ipod/i.test(window.navigator.userAgent || "") && !window.MSStream;
+
+  const KEY_FIRST = "buq_pwa_first_seen";
+  const KEY_INSTALLED = "buq_pwa_installed";
+  const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+
+  let firstSeen = 0;
+  let markedInstalled = false;
+  try {
+    markedInstalled = localStorage.getItem(KEY_INSTALLED) === "1";
+    firstSeen = Number(localStorage.getItem(KEY_FIRST)) || 0;
+    if (!firstSeen) {
+      firstSeen = Date.now();
+      localStorage.setItem(KEY_FIRST, String(firstSeen));
+    }
+  } catch (e) { firstSeen = Date.now(); }
+
+  const withinThreeDays = (Date.now() - firstSeen) <= THREE_DAYS_MS;
+  let deferredPrompt = null;
+
+  function hideAllPwa() {
+    banner.hidden = true;
+    btnTop.hidden = true;
+  }
+
+  if (isStandalone() || markedInstalled) {
+    hideAllPwa();
+    return;
+  }
+
+  // Tampilkan banner & tombol panah bawah pojok kanan atas selama 3 hari jika belum diinstal
+  if (isIOS()) {
+    subText.textContent = 'iPhone/iPad: ketuk tombol Bagikan (⬆), lalu pilih "Tambah ke Layar Utama".';
+    btnInstall.textContent = "Petunjuk";
+    if (withinThreeDays) banner.hidden = false;
+    btnTop.hidden = false;
+  } else {
+    btnTop.hidden = false;
+    if (withinThreeDays) {
+      banner.hidden = false;
+      setTimeout(() => showToast("Aplikasi bisa dipasang ke layar utama (ikon ↓ di kanan atas)."), 2200);
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btnInstall.textContent = "Pasang";
+    subText.textContent = "Akses cepat & offline-ready langsung dari layar utama.";
+    btnTop.hidden = false;
+    if (withinThreeDays) banner.hidden = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    try { localStorage.setItem(KEY_INSTALLED, "1"); } catch (e) {}
+    hideAllPwa();
+    showToast("Aplikasi Sanad BUQ berhasil dipasang!");
+  });
+
+  async function triggerInstall() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const res = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (res && res.outcome === "accepted") {
+        try { localStorage.setItem(KEY_INSTALLED, "1"); } catch (e) {}
+        hideAllPwa();
+      }
+      return;
+    }
+    if (isIOS()) {
+      banner.hidden = false;
+      showToast('Ketuk ikon Bagikan (⬆) di Safari → "Tambah ke Layar Utama".');
+      return;
+    }
+    showToast("Buka menu browser (⋮) lalu pilih 'Instal aplikasi' / 'Tambahkan ke layar utama'.");
+  }
+
+  btnInstall.onclick = triggerInstall;
+  btnTop.onclick = triggerInstall;
+  btnDismiss.onclick = () => {
+    banner.hidden = true;
+    showToast("Kamu bisa pasang kapan saja lewat ikon ↓ di pojok kanan atas.");
+  };
+})();

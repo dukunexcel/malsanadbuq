@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Generator Sanad A3 / A4 — Bustan Usyaqil Qur'an</title>
+  <title>Generator Sanad A3+ / A4 — Bustan Usyaqil Qur'an</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#1b3027" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sanad BUQ" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,13 +23,16 @@
 <body>
   <header class="topbar no-print">
     <div class="brand">
-      <div class="brand-badge">سند</div>
+      <div class="brand-badge"><img src="assets/icons/icon-192.png" alt="Sanad BUQ" /></div>
       <div>
         <h1>Generator Sanad (A3 / A4)</h1>
         <p class="sync-status"><span class="sync-dot ok" id="syncDot"></span> <span id="syncLabel">Terhubung Google Sheet</span></p>
       </div>
     </div>
     <div class="top-actions">
+      <button type="button" class="btn-ghost-light btn-sm pwa-top-btn" id="btnPwaTop" title="Pasang aplikasi di HP / Laptop" aria-label="Pasang aplikasi">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      </button>
       <button type="button" class="btn-ghost-light btn-sm" id="btnOpenSync">☁️ Sinkronisasi</button>
       <button type="button" class="btn-ghost-light btn-sm" id="btnExportCsv">⬇ Simpan CSV</button>
       <button type="button" class="btn-primary" id="btnPrintA3">Cetak</button>
@@ -370,6 +381,17 @@
       <button type="button" class="btn-light btn-xs" id="fpInc" title="Perbesar teks">A+</button>
       <button type="button" class="btn-light btn-xs" id="fpBold" title="Tebalkan teks (Bold)"><strong>B</strong></button>
       <button type="button" class="btn-light btn-xs" id="fpWrap" title="Wrap teks (potong sebelum بن / بنت)">Wrap</button>
+    </div>
+  </div>
+  <div class="pwa-banner no-print" id="pwaBanner" hidden>
+    <img class="pwa-icon" src="assets/icons/icon-192.png" alt="Sanad BUQ" />
+    <div class="pwa-text">
+      <strong>Pasang Aplikasi Sanad BUQ</strong>
+      <span id="pwaSubText">Akses cepat &amp; lebih nyaman langsung dari layar utama.</span>
+    </div>
+    <div class="pwa-actions">
+      <button type="button" class="btn-primary btn-sm" id="btnPwaInstall">Pasang</button>
+      <button type="button" class="btn-ghost-light btn-sm" id="btnPwaDismiss" aria-label="Tutup">Nanti</button>
     </div>
   </div>
   <div class="toast" id="toast"></div>
