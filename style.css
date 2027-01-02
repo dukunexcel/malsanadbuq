@@ -676,3 +676,95 @@ body:not(.admin) .akses .admin-saja { display: none; }
   body:not(.admin) > * { display: none !important; }
   body:not(.admin)::after { content: "Cetak hanya untuk admin."; }
 }
+
+
+/* ===== REVISI UX 7 POIN ===== */
+/* 1. Perbaikan teks tanggal Hijriyah agar 1 baris rapi */
+.sp-hijri-row { display: flex; gap: 8px; align-items: center; }
+.sp-hijri-row input { width: 84px !important; flex: 0 0 84px !important; text-align: center; font-weight: 700; }
+.sp-hijri-prev {
+  flex: 1 1 auto !important; min-width: 0 !important;
+  white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
+  font-size: 19px !important; line-height: 1.3 !important; padding: 6px 10px !important;
+}
+
+/* 2 & 7. Header worksheet 1 baris rapi */
+.preview-toolbar { flex-wrap: nowrap !important; overflow-x: auto; }
+.preview-left-tools, .preview-right-tools { flex-wrap: nowrap !important; }
+.ws-action-group { display: inline-flex; align-items: center; gap: 6px; }
+.ws-action-group[hidden], #btnPickSantriBar[hidden] { display: none !important; }
+
+/* 4. Kartu Muallim terpilih di kanan atas (di atas sidebar Daftar Santri) */
+.muallim-dock {
+  top: 72px !important; right: 14px !important;
+  left: auto !important; bottom: auto !important;
+  z-index: 105 !important;
+  max-width: min(460px, calc(100vw - 24px)) !important;
+  flex-wrap: nowrap !important;
+  padding: 9px 12px !important;
+}
+.sidebar-drawer { position: relative; z-index: 50; }
+body.has-muallim-dock .sidebar-drawer { margin-top: 62px; }
+@media (max-width: 767px) {
+  .muallim-dock { top: 64px !important; right: 8px !important; left: 8px !important; max-width: none !important; flex-wrap: wrap !important; }
+  body.has-muallim-dock .sidebar-drawer { margin-top: 0; }
+}
+
+/* 5 & 6. Input Modal bersih + OSK mepet langsung di bawah form */
+#inputModal {
+  place-items: center !important;
+  align-items: center !important;
+  padding: 12px !important;
+  overflow-y: auto !important;
+}
+#inputModal.osk-active {
+  align-items: center !important;
+  padding-top: 12px !important;
+}
+.im-stack {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; width: min(640px, 100%);
+  max-height: calc(100vh - 24px);
+}
+.im-stack .input-modal-box {
+  width: 100% !important; max-width: 640px !important;
+  margin: 0 !important; padding: 14px 16px !important;
+}
+.im-stack .osk-wrap {
+  position: static !important; left: auto !important; bottom: auto !important;
+  transform: none !important; width: 100% !important; max-width: 640px !important;
+  max-height: 44vh !important; margin: 0 !important;
+  border-radius: 14px !important; padding: 8px !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+.osk-unified-grid {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 4px;
+  direction: rtl;
+}
+.osk-unified-grid .osk-key {
+  min-height: 36px !important;
+  padding: 2px 1px !important;
+  font-size: 20px !important;
+  position: relative;
+}
+.osk-unified-grid .osk-key.harakat {
+  font-size: 22px !important;
+  line-height: 1 !important;
+}
+.osk-unified-grid .osk-key.digit {
+  background: #f4f6f9;
+  border-color: #cbd5e1;
+  border-bottom-color: #94a3b8;
+}
+@media (max-width: 640px) {
+  .osk-unified-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+}
+.osk-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.6fr;
+  gap: 5px;
+  margin-top: 6px;
+}
+.osk-actions button { min-height: 34px; font-size: 12.5px; }

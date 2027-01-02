@@ -39,10 +39,10 @@ const KEYS_PEGON = [
   { v: "\u06D1", l: "NY" }, { v: "\u08B4", l: "G" }
 ];
 const KEYS_HARAKAT = [
-  { v: "\u064E", d: "بَ", l: "a" }, { v: "\u0650", d: "بِ", l: "i" }, { v: "\u064F", d: "بُ", l: "u" },
-  { v: "\u0652", d: "بْ", l: "sukun" }, { v: "\u0651", d: "بّ", l: "syad" }, { v: "\u064B", d: "بً", l: "an" },
-  { v: "\u064D", d: "بٍ", l: "in" }, { v: "\u064C", d: "بٌ", l: "un" }, { v: "\u0653", d: "بٓ", l: "pepet" },
-  { v: "\u0670", d: "بٰ", l: "khnjr" }, { v: "ـ", d: "ـ", l: "tatwil" }, { v: "،", d: "،", l: "koma" }
+  { v: "\u064E", d: "\u25CC\u064E", l: "a" }, { v: "\u0650", d: "\u25CC\u0650", l: "i" }, { v: "\u064F", d: "\u25CC\u064F", l: "u" },
+  { v: "\u0652", d: "\u25CC\u0652", l: "sukun" }, { v: "\u0651", d: "\u25CC\u0651", l: "syad" }, { v: "\u064B", d: "\u25CC\u064B", l: "an" },
+  { v: "\u064D", d: "\u25CC\u064D", l: "in" }, { v: "\u064C", d: "\u25CC\u064C", l: "un" }, { v: "\u0653", d: "\u25CC\u0653", l: "pepet" },
+  { v: "\u0670", d: "\u25CC\u0670", l: "khnjr" }, { v: "ـ", d: "ـ", l: "tatwil" }, { v: "،", d: "،", l: "koma" }
 ];
 const KEYS_HIJAIYAH = [
   "ا","أ","إ","آ","ب","ت","ة","ث","ج","ح","خ",
@@ -328,8 +328,7 @@ function applyCalibration() {
   if (pgStyle) pgStyle.textContent = isA4 ? "@page { size: A4 landscape; margin: 0; }" : "@page { size: 330mm 483mm; margin: 0; }";
   const cutRow = byId("cutLineRow");
   if (cutRow) cutRow.style.display = isA4 ? "none" : "inline-flex";
-  const btnPdf = byId("btnPdf");
-  if (btnPdf) btnPdf.textContent = isA4 ? "Unduh PDF A4" : "Unduh PDF A3+";
+  // Label tombol PDF tetap ikon + "PDF" ringkas
 }
 
 function fitSizeAttr(text, fieldKey) {
@@ -386,7 +385,7 @@ function renderPreview() {
   byId("previewBadge").textContent = `${toPrint.length} sertifikat • ${sheetCount} ${isA4 ? "lembar A4" : "lembar A3+"}`;
 
   if (toPrint.length === 0) {
-    stage.innerHTML = `<div class="empty-preview-card">Belum ada santri yang dicentang.<br/>Klik ikon <strong>User+</strong> di kanan atas untuk input, atau ikon <strong>Cari</strong> untuk membuka Daftar Santri.</div>`;
+    stage.innerHTML = `<div class="empty-preview-card">Belum ada santri yang dicentang.<br/>Klik <strong>Pilih santri</strong> atau ikon <strong>Buku</strong> di kanan atas untuk membuka Daftar Santri.</div>`;
     return;
   }
 
@@ -490,17 +489,35 @@ function renderList() {
 function renderAll() {
   renderList();
   renderPreview();
+  syncWorksheetBar();
   saveState();
 }
 
 // ===== Sidebar Open/Close =====
+function syncWorksheetBar() {
+  const sbOpen = !byId("sidebarSantri").hidden;
+  const hasChecked = state.rows.some(r => r.checked);
+  const showActions = sbOpen || hasChecked;
+  const pickBtn = byId("btnPickSantriBar");
+  const actGrp = byId("wsActionGroup");
+  if (pickBtn) pickBtn.hidden = showActions;
+  if (actGrp) actGrp.hidden = !showActions;
+  if (!showActions) {
+    const sp = byId("settingsPopover");
+    if (sp) sp.hidden = true;
+    const btnSp = byId("btnSettingsPop");
+    if (btnSp) btnSp.classList.remove("active");
+  }
+}
 function openSidebar() {
   byId("sidebarSantri").hidden = false;
   byId("btnBypassList").classList.add("active");
+  syncWorksheetBar();
 }
 function closeSidebar() {
   byId("sidebarSantri").hidden = true;
   byId("btnBypassList").classList.remove("active");
+  syncWorksheetBar();
 }
 
 // ===== Muallim Selection, Origin Menu & Sticky Dock =====
@@ -554,6 +571,7 @@ function selectMuallim(key) {
   const cfg = MUALLIM_MAP[key];
   byId("mdName").textContent = cfg ? cfg.mu : "Input Manual";
   byId("muallimDock").hidden = false;
+  document.body.classList.add("has-muallim-dock");
   syncSimpleToAdvanced();
   syncQuickWrapBtn();
   showToast(cfg ? `Muallim: ${cfg.short}` : "Mode input manual dipilih.");
@@ -572,7 +590,6 @@ function openInputModal(mode, editingRow = null) {
   modal.classList.add("open");
   const titleEl = byId("inputModalTitle");
   const subEl = byId("inputModalSub");
-  const tabsEl = byId("imTabs");
   const saveMoreBtn = byId("btnSaveMore");
   const saveCloseLbl = byId("btnSaveCloseLabel");
 
@@ -590,7 +607,6 @@ function openInputModal(mode, editingRow = null) {
     byId("inTemplate").value = editingRow.tpl || "auto";
     titleEl.textContent = "Edit Data Santri";
     subEl.textContent = editingRow.mu || "Manual";
-    tabsEl.style.display = "none";
     saveMoreBtn.style.visibility = "hidden";
     saveCloseLbl.textContent = "Simpan";
     byId("advDetails").open = mKey === "custom";
@@ -600,9 +616,8 @@ function openInputModal(mode, editingRow = null) {
     const cfg = MUALLIM_MAP[selectedMuallimKey];
     titleEl.textContent = mode === "excel" ? "Import Excel / CSV" : (mode === "paste" ? "Tempel dari Excel" : "Input Nama Santri");
     subEl.textContent = cfg ? `${cfg.short} • ${cfg.label}` : "Mode Manual";
-    tabsEl.style.display = "grid";
     saveMoreBtn.style.visibility = "visible";
-    saveCloseLbl.textContent = "Selesai";
+    saveCloseLbl.textContent = "Simpan";
     byId("inSantriSimple").value = "";
     byId("advDetails").open = selectedMuallimKey === "custom";
     syncSimpleToAdvanced();
@@ -678,7 +693,7 @@ function setOskTarget(el) {
   document.querySelectorAll(".active-osk-target").forEach(x => x.classList.remove("active-osk-target"));
   activeOskEl = el;
   el.classList.add("active-osk-target");
-  byId("oskTargetName").textContent = el.dataset.oskLabel || "Input";
+  const tgt = byId("oskTargetName"); if (tgt) tgt.textContent = el.dataset.oskLabel || "Input";
 }
 function applyKbdMode() {
   const btn = byId("btnToggleOsk");
@@ -728,18 +743,19 @@ function backspaceAtCursor() {
   if (el.id === "inSantriSimple") syncSimpleToAdvanced();
 }
 function buildOsk() {
-  byId("oskPegon").innerHTML = KEYS_PEGON.map(k =>
-    `<button type="button" class="osk-key pegon" data-val="${escapeHtml(k.v)}">${escapeHtml(k.v)}<span class="sub">${escapeHtml(k.l)}</span></button>`
+  const pegonHtml = KEYS_PEGON.map(k =>
+    `<button type="button" class="osk-key pegon" title="${escapeHtml(k.l)}" data-val="${escapeHtml(k.v)}">${escapeHtml(k.v)}</button>`
   ).join("");
-  byId("oskHarakat").innerHTML = KEYS_HARAKAT.map(k =>
-    `<button type="button" class="osk-key harakat" data-val="${escapeHtml(k.v)}">${escapeHtml(k.d)}<span class="sub">${escapeHtml(k.l)}</span></button>`
+  const digitsHtml = KEYS_DIGITS.map(ch =>
+    `<button type="button" class="osk-key digit" data-val="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`
   ).join("");
-  byId("oskHijaiyah").innerHTML = KEYS_HIJAIYAH.map(ch =>
+  const hijaiyahHtml = KEYS_HIJAIYAH.map(ch =>
     `<button type="button" class="osk-key" data-val="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`
   ).join("");
-  byId("oskDigits").innerHTML = KEYS_DIGITS.map(ch =>
-    `<button type="button" class="osk-key" data-val="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`
+  const harakatHtml = KEYS_HARAKAT.map(k =>
+    `<button type="button" class="osk-key harakat" title="${escapeHtml(k.l)}" data-val="${escapeHtml(k.v)}">${escapeHtml(k.d)}</button>`
   ).join("");
+  byId("oskUnified").innerHTML = pegonHtml + digitsHtml + hijaiyahHtml + harakatHtml;
   byId("oskWrap").addEventListener("pointerdown", (e) => e.preventDefault());
   byId("oskWrap").addEventListener("click", (e) => {
     const keyBtn = e.target.closest(".osk-key");
@@ -989,7 +1005,7 @@ function initEvents() {
     const act = e.target.closest(".md-act");
     if (act) openInputModal(act.dataset.mode);
   });
-  byId("btnCloseMuallimDock").onclick = () => { dock.hidden = true; };
+  byId("btnCloseMuallimDock").onclick = () => { dock.hidden = true; document.body.classList.remove("has-muallim-dock"); };
   let touchStartX = 0;
   dock.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
   dock.addEventListener("touchend", (e) => {
@@ -1006,6 +1022,8 @@ function initEvents() {
     else closeSidebar();
   };
   byId("btnSbClose").onclick = closeSidebar;
+  const pickBar = byId("btnPickSantriBar");
+  if (pickBar) pickBar.onclick = openSidebar;
 
   // Sidebar Search & Filter Toggles
   byId("btnSbSearch").onclick = () => {
@@ -1108,7 +1126,7 @@ function initEvents() {
     f.addEventListener("focus", () => { if (oskEnabled) openOsk(f); else setOskTarget(f); });
     f.addEventListener("click", () => { if (oskEnabled) openOsk(f); });
   });
-  byId("btnOskDone").onclick = () => { if (document.activeElement) document.activeElement.blur(); closeOsk(); };
+  const oskDone = byId("btnOskDone"); if (oskDone) oskDone.onclick = () => { if (document.activeElement) document.activeElement.blur(); closeOsk(); };
   byId("oskBackspace").onclick = backspaceAtCursor;
   byId("oskSpace").onclick = () => insertAtCursor(" ");
   byId("oskClearField").onclick = () => { if (activeOskEl) { activeOskEl.value = ""; activeOskEl.focus(); } };
@@ -1333,6 +1351,7 @@ function initEvents() {
     if (!admin) {
       byId("muallimMenu").hidden = true;
       byId("muallimDock").hidden = true;
+      document.body.classList.remove("has-muallim-dock");
       closeSidebar();
     }
   };
@@ -1470,4 +1489,5 @@ applyKbdMode();
 applyCalibration();
 initEvents();
 renderAll();
+syncWorksheetBar();
 if (state.gasUrl && getKunci()) syncPull(true);

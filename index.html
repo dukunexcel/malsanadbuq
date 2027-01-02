@@ -42,8 +42,8 @@
       <button type="button" class="btn-ghost-light icon-top-btn admin-only-btn" id="btnOpenMuallim" title="Pilih Muallim" aria-label="Pilih Muallim" aria-haspopup="true" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
       </button>
-      <button type="button" class="btn-ghost-light icon-top-btn admin-only-btn" id="btnBypassList" title="Buka Daftar Santri (Cetak Langsung)" aria-label="Buka Daftar Santri">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <button type="button" class="btn-ghost-light icon-top-btn admin-only-btn" id="btnBypassList" title="Buka Daftar Santri" aria-label="Buka Daftar Santri">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       </button>
 
       <!-- Login / Logout -->
@@ -68,14 +68,26 @@
 
         <div class="preview-right-tools">
           <span class="guest-chip">Mode Tamu (Watermark)</span>
-          <button type="button" class="btn-light icon-sq-btn admin-only-btn" id="btnExportCsv" title="Simpan CSV" aria-label="Simpan CSV">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+
+          <!-- Tampil saat sidebar belum dibuka & belum ada santri dipilih -->
+          <button type="button" class="btn-forest btn-sm admin-only-btn" id="btnPickSantriBar" title="Buka Daftar Santri">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Pilih santri</span>
           </button>
-          <button type="button" class="btn-forest btn-sm admin-only-btn" id="btnPrintA3">Cetak</button>
-          <button type="button" class="btn-primary btn-sm admin-only-btn" id="btnPdf">Unduh PDF A3+</button>
-          <button type="button" class="btn-light icon-sq-btn" id="btnSettingsPop" title="Setelan Cetak &amp; Kalibrasi Printer" aria-label="Setelan Cetak dan Kalibrasi" aria-haspopup="true" aria-expanded="false">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
+
+          <!-- Tampil saat sidebar sudah dibuka / ada santri terpilih -->
+          <div class="ws-action-group" id="wsActionGroup" hidden>
+            <button type="button" class="btn-forest icon-sq-btn admin-only-btn" id="btnPrintA3" title="Cetak" aria-label="Cetak">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </button>
+            <button type="button" class="btn-primary btn-sm admin-only-btn" id="btnPdf" title="Unduh PDF">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>PDF</span>
+            </button>
+            <button type="button" class="btn-light icon-sq-btn" id="btnSettingsPop" title="Setelan Cetak &amp; Kalibrasi Printer" aria-label="Setelan Cetak dan Kalibrasi" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -85,7 +97,7 @@
       </div>
     </section>
 
-    <!-- SIDEBAR DAFTAR SANTRI (MUNCUL SAAT INPUT ATAU BYPASS SEARCH) -->
+    <!-- SIDEBAR DAFTAR SANTRI (MUNCUL SAAT INPUT ATAU KLIK BUKU) -->
     <aside class="sidebar-drawer no-print" id="sidebarSantri" aria-label="Daftar Santri" hidden>
       <div class="sb-header">
         <div class="sb-title-wrap">
@@ -93,24 +105,25 @@
           <span class="sb-count" id="sbCount">0</span>
         </div>
         <div class="sb-tools">
+          <button type="button" class="btn-light icon-mini-btn admin-only-btn" id="btnExportCsv" title="Simpan CSV" aria-label="Simpan CSV">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
           <button type="button" class="btn-light icon-mini-btn" id="btnSbSearch" title="Cari nama santri" aria-label="Cari nama santri">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </button>
           <button type="button" class="btn-light icon-mini-btn" id="btnSbFilter" title="Filter daftar" aria-label="Filter daftar">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
           </button>
           <button type="button" class="btn-light icon-mini-btn" id="btnSbClose" title="Tutup sidebar" aria-label="Tutup sidebar">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- Expandable Search Bar -->
       <div class="sb-search-wrap" id="sbSearchWrap" hidden>
         <input type="text" id="searchBox" placeholder="Cari nama santri / muallim..." />
       </div>
 
-      <!-- Expandable Filter Panel -->
       <div class="sb-filter-wrap" id="sbFilterWrap" hidden>
         <div class="sb-filter-row">
           <select id="filterStatus" title="Filter status cetak">
@@ -131,7 +144,6 @@
         </div>
       </div>
 
-      <!-- Grouped Santri List -->
       <div class="santri-list" id="santriList"></div>
     </aside>
   </main>
@@ -143,7 +155,6 @@
       <button type="button" class="fp-close" id="btnCloseMuallimMenu" aria-label="Tutup">×</button>
     </div>
     <div class="om-body" id="muallimMenuBody"></div>
-    <!-- Hidden select for core helper compatibility -->
     <select id="inMuallimSelect" hidden>
       <option value="">-- Pilih muallim --</option>
       <optgroup label="Jalur Yi Harir — Santri Kotak 40">
@@ -163,7 +174,7 @@
     </select>
   </div>
 
-  <!-- STICKY FLOATING MUALLIM TOAST CARD (SWIPEABLE DI HP + 3 TOMBOL LANGSUNG) -->
+  <!-- STICKY FLOATING MUALLIM DOCK (DI KANAN ATAS, DI ATAS SIDEBAR) -->
   <div class="muallim-dock no-print" id="muallimDock" hidden>
     <div class="md-info">
       <div class="md-label">Muallim terpilih</div>
@@ -177,7 +188,7 @@
     </div>
   </div>
 
-  <!-- POPOVER SETELAN CETAK & KALIBRASI PRINTER (DI HEADER WORKSHEET) -->
+  <!-- POPOVER SETELAN CETAK & KALIBRASI PRINTER -->
   <div class="settings-pop no-print" id="settingsPopover" hidden>
     <div class="sp-head">
       <strong>Setelan Cetak &amp; Kalibrasi</strong>
@@ -233,129 +244,113 @@
     </div>
   </div>
 
-  <!-- POPUP INPUT TENGAH (KETIK / IMPORT / TEMPEL / EDIT) -->
+  <!-- POPUP INPUT TENGAH BERSIH (OSK MENEMPEL LANGSUNG DI BAWAH FORM) -->
   <div class="modal-backdrop no-print" id="inputModal">
-    <div class="modal input-modal-box">
-      <div class="im-head">
-        <div>
-          <h3 id="inputModalTitle">Input Nama Santri</h3>
-          <span class="im-sub" id="inputModalSub">—</span>
-        </div>
-        <button type="button" class="im-close" id="btnCloseInputModal" aria-label="Tutup">×</button>
-      </div>
-
-      <!-- Mode tabs inside popup for quick switch -->
-      <div class="im-tabs" id="imTabs">
-        <button type="button" class="im-tab active" data-mode="manual">Ketik</button>
-        <button type="button" class="im-tab" data-mode="excel">Import Excel</button>
-        <button type="button" class="im-tab" data-mode="paste">Tempel</button>
-      </div>
-
-      <!-- PANE MANUAL -->
-      <div class="im-pane active" id="pane-manual">
-        <div class="field">
-          <label>Nama Santri</label>
-          <div class="input-icon-row">
-            <input type="text" id="inSantriSimple" class="rtl-input" placeholder="مثال: محمد مجتبى / ليلي وحيو افريدا بنت سوياتنا" data-osk-label="Nama Santri" />
-            <button type="button" class="btn-light icon-tool-btn" id="btnQuickWrap" title="Wrap teks nama santri (potong sebelum بن / بنت)" aria-label="Wrap teks nama santri">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/></svg>
-            </button>
-            <button type="button" class="btn-light icon-tool-btn" id="btnToggleOsk" title="Keyboard Arab Pegon / bawaan" aria-label="Ganti keyboard">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></svg>
-            </button>
+    <div class="im-stack">
+      <div class="modal input-modal-box">
+        <div class="im-head">
+          <div>
+            <h3 id="inputModalTitle">Input Nama Santri</h3>
+            <span class="im-sub" id="inputModalSub">—</span>
           </div>
+          <button type="button" class="im-close" id="btnCloseInputModal" aria-label="Tutup">×</button>
         </div>
 
-        <details class="cal-details" id="advDetails">
-          <summary>Mode lanjutan (ubah manual Sanad 38 / 39 / 40 / Jalur)</summary>
-          <div class="grid-2" style="margin-top:8px;">
-            <div class="field">
-              <label>Sanad 38</label>
-              <input type="text" id="inS38" class="rtl-input" placeholder="مثال: حرير محمد" data-osk-label="Sanad 38" />
-            </div>
-            <div class="field">
-              <label>Jalur Template</label>
-              <select id="inTemplate">
-                <option value="auto">Otomatis</option>
-                <option value="yi">Yi Harir (Kotak 40)</option>
-                <option value="wo">Mbah Wo (Kotak 39)</option>
-              </select>
+        <!-- PANE MANUAL -->
+        <div class="im-pane active" id="pane-manual">
+          <div class="field" style="margin-bottom:6px;">
+            <label>Nama Santri</label>
+            <div class="input-icon-row">
+              <input type="text" id="inSantriSimple" class="rtl-input" placeholder="مثال: محمد مجتبى / ليلي وحيو افريدا بنت سوياتنا" data-osk-label="Nama Santri" />
+              <button type="button" class="btn-light icon-tool-btn" id="btnQuickWrap" title="Wrap teks nama santri (potong sebelum بن / بنت)" aria-label="Wrap teks nama santri">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/></svg>
+              </button>
+              <button type="button" class="btn-light icon-tool-btn" id="btnToggleOsk" title="Keyboard Arab Pegon / bawaan" aria-label="Ganti keyboard">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></svg>
+              </button>
             </div>
           </div>
-          <div class="field">
-            <label>Sanad 39</label>
-            <input type="text" id="inS39" class="rtl-input" placeholder="مثال: محمد محفوظ حرير" data-osk-label="Sanad 39" />
-          </div>
-          <div class="field">
-            <label>Nama Santri (Kotak 40)</label>
-            <input type="text" id="inS40" class="rtl-input" placeholder="Kosongkan jika posisi 39" data-osk-label="Nama Santri (40)" />
-          </div>
-          <div class="field">
-            <label>Muallim (Legalisator)</label>
-            <input type="text" id="inMuallim" class="rtl-input" placeholder="اسم المعلم الحاج" data-osk-label="Muallim" />
-          </div>
-        </details>
 
-        <div class="im-footer">
-          <button type="button" class="btn-light btn-sm" id="btnSaveMore" title="Simpan lalu ketik santri berikutnya">+ Simpan &amp; Tambah</button>
-          <button type="button" class="btn-primary im-arrow-btn" id="btnSaveClose" title="Simpan &amp; Tutup">
-            <span id="btnSaveCloseLabel">Simpan</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
+          <details class="cal-details" id="advDetails">
+            <summary>Mode lanjutan (ubah manual Sanad 38 / 39 / 40 / Jalur)</summary>
+            <div class="grid-2" style="margin-top:8px;">
+              <div class="field">
+                <label>Sanad 38</label>
+                <input type="text" id="inS38" class="rtl-input" placeholder="مثال: حرير محمد" data-osk-label="Sanad 38" />
+              </div>
+              <div class="field">
+                <label>Jalur Template</label>
+                <select id="inTemplate">
+                  <option value="auto">Otomatis</option>
+                  <option value="yi">Yi Harir (Kotak 40)</option>
+                  <option value="wo">Mbah Wo (Kotak 39)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Sanad 39</label>
+              <input type="text" id="inS39" class="rtl-input" placeholder="مثال: محمد محفوظ حرير" data-osk-label="Sanad 39" />
+            </div>
+            <div class="field">
+              <label>Nama Santri (Kotak 40)</label>
+              <input type="text" id="inS40" class="rtl-input" placeholder="Kosongkan jika posisi 39" data-osk-label="Nama Santri (40)" />
+            </div>
+            <div class="field">
+              <label>Muallim (Legalisator)</label>
+              <input type="text" id="inMuallim" class="rtl-input" placeholder="اسم المعلم الحاج" data-osk-label="Muallim" />
+            </div>
+          </details>
+
+          <div class="im-footer">
+            <button type="button" class="btn-light btn-sm" id="btnSaveMore" title="Simpan lalu lanjut ketik santri berikutnya">+ Tambah lagi</button>
+            <button type="button" class="btn-primary im-arrow-btn" id="btnSaveClose" title="Simpan &amp; Tutup">
+              <span id="btnSaveCloseLabel">Simpan</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANE EXCEL -->
+        <div class="im-pane" id="pane-excel">
+          <div class="dropzone" id="dropzone">
+            <div class="big-ico">📊</div>
+            <strong>Klik atau seret file BIODATA.xlsx / .csv ke sini</strong>
+            <span>Otomatis baca kolom: Sanad 38, sanad 39, Nama Santri, muallim</span>
+            <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+          </div>
+          <div class="im-radio-row">
+            <label><input type="radio" name="importMode" value="append" checked /> Tambahkan ke daftar</label>
+            <label><input type="radio" name="importMode" value="replace" /> Ganti daftar saat ini</label>
+          </div>
+          <p class="im-note">Gelar di dalam kotak sanad otomatis dirapikan, dan status cetak default tidak tercentang.</p>
+        </div>
+
+        <!-- PANE PASTE -->
+        <div class="im-pane" id="pane-paste">
+          <div class="field">
+            <label>Tempel dari Excel (1 kolom nama atau 4 kolom)</label>
+            <textarea id="pasteArea" class="rtl-input" rows="5" placeholder="Copy langsung dari Excel lalu Ctrl+V di sini..."></textarea>
+          </div>
+          <div class="im-footer">
+            <span class="im-hint">Baris baru = 1 santri</span>
+            <button type="button" class="btn-primary im-arrow-btn" id="btnImportPaste" title="Masukkan data tempelan">
+              <span>Masukkan</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- PANE EXCEL -->
-      <div class="im-pane" id="pane-excel">
-        <div class="dropzone" id="dropzone">
-          <div class="big-ico">📊</div>
-          <strong>Klik atau seret file BIODATA.xlsx / .csv ke sini</strong>
-          <span>Otomatis baca kolom: Sanad 38, sanad 39, Nama Santri, muallim</span>
-          <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-        </div>
-        <div class="im-radio-row">
-          <label><input type="radio" name="importMode" value="append" checked /> Tambahkan ke daftar</label>
-          <label><input type="radio" name="importMode" value="replace" /> Ganti daftar saat ini</label>
-        </div>
-        <p class="im-note">Gelar di dalam kotak sanad otomatis dirapikan, dan status cetak default tidak tercentang.</p>
-      </div>
-
-      <!-- PANE PASTE -->
-      <div class="im-pane" id="pane-paste">
-        <div class="field">
-          <label>Tempel dari Excel (1 kolom nama atau 4 kolom)</label>
-          <textarea id="pasteArea" class="rtl-input" rows="5" placeholder="Copy langsung dari Excel lalu Ctrl+V di sini..."></textarea>
-        </div>
-        <div class="im-footer">
-          <span class="im-hint">Baris baru = 1 santri</span>
-          <button type="button" class="btn-primary im-arrow-btn" id="btnImportPaste" title="Masukkan data tempelan">
-            <span>Masukkan</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
+      <!-- VIRTUAL KEYBOARD (MEPET TEPAT DI BAWAH FORM INPUT, TANPA GRUP/LABEL GRUP) -->
+      <div class="osk-wrap no-print" id="oskWrap">
+        <div class="osk-unified-grid" id="oskUnified"></div>
+        <div class="osk-actions">
+          <button type="button" class="btn-light btn-sm" id="oskBackspace">⌫ Hapus</button>
+          <button type="button" class="btn-light btn-sm" id="oskClearField">Kosongkan</button>
+          <button type="button" class="btn-light btn-sm" id="oskFlipBtn">بن / بنت</button>
+          <button type="button" class="btn-forest btn-sm" id="oskSpace">Spasi</button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- FLOATING VIRTUAL KEYBOARD (OSK) -->
-  <div class="osk-wrap no-print" id="oskWrap">
-    <div class="osk-target-bar">
-      <span>Mengetik ke: <strong class="osk-target-pill" id="oskTargetName">Nama Santri</strong></span>
-      <button type="button" class="btn-primary btn-xs" id="btnOskDone">Selesai</button>
-    </div>
-    <div class="osk-section-label">Huruf Pegon (Standar Unicode)</div>
-    <div class="osk-grid wide-keys" id="oskPegon"></div>
-    <div class="osk-section-label">Harakat &amp; Pintasan Cepat</div>
-    <div class="osk-grid" id="oskHarakat"></div>
-    <div class="osk-section-label">Huruf Hijaiyah</div>
-    <div class="osk-grid" id="oskHijaiyah"></div>
-    <div class="osk-section-label">Angka Arab</div>
-    <div class="osk-grid" id="oskDigits"></div>
-    <div class="osk-actions">
-      <button type="button" class="btn-light btn-sm" id="oskBackspace">⌫ Hapus</button>
-      <button type="button" class="btn-light btn-sm" id="oskClearField">Kosongkan</button>
-      <button type="button" class="btn-light btn-sm" id="oskFlipBtn">بن / بنت</button>
-      <button type="button" class="btn-forest btn-sm" id="oskSpace">Spasi</button>
     </div>
   </div>
 
@@ -383,7 +378,7 @@
     </div>
   </div>
 
-  <!-- POPUP KONFIRMASI (HAPUS / UNDUH SATUAN / RESET) -->
+  <!-- POPUP KONFIRMASI -->
   <div class="modal-backdrop no-print" id="confirmModal">
     <div class="modal">
       <h3 id="modalTitle">Konfirmasi</h3>
@@ -395,7 +390,7 @@
     </div>
   </div>
 
-  <!-- POPUP MINI LINGKARAN NOMOR SANAD (PER-KOTAK) -->
+  <!-- POPUP MINI LINGKARAN NOMOR SANAD -->
   <div class="field-popover no-print" id="fieldPopover" hidden>
     <div class="fp-head">
       <strong id="fpTitle">Sanad 39</strong>
